@@ -174,17 +174,21 @@ button { font: inherit; }
   width: 100%; height: auto; cursor: zoom-in;
   background: #fff;
 }
+.page-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 7px 10px 7px 12px;
+  background: #FFFDF8;
+  border-bottom: 1px solid rgba(24, 45, 68, .08);
+}
 .page-tag {
-  position: absolute; top: 10px; left: 10px;
-  background: rgba(24, 45, 68, .82); color: #fff;
-  font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px;
-  backdrop-filter: blur(4px); pointer-events: none;
+  background: var(--navy); color: #fff;
+  font-size: 12px; font-weight: 800; padding: 3px 11px; border-radius: 999px;
+  letter-spacing: .02em;
 }
 .page-zoom-btn {
-  position: absolute; top: 8px; right: 8px;
-  border: 0; background: rgba(255, 253, 248, .92); color: var(--navy);
-  font-size: 12px; font-weight: 800; padding: 6px 11px; border-radius: 999px;
-  box-shadow: 0 3px 10px rgba(24, 45, 68, .18); cursor: pointer;
+  border: 0; background: var(--cream); color: var(--navy);
+  font-size: 12.5px; font-weight: 800; padding: 6px 12px; border-radius: 999px;
+  cursor: pointer; min-height: 32px;
 }
 .page-zoom-btn:active { transform: scale(.96); }
 .pages[hidden] { display: none !important; }
@@ -374,26 +378,22 @@ button { font: inherit; }
 
     <section class="pages" id="pages-1" role="tabpanel" aria-labelledby="tab-1" data-issue="1">
       <figure class="page-card" style="margin:0">
-        <span class="page-tag">1면</span>
-        <button class="page-zoom-btn" type="button" data-zoom="1" aria-label="1면 크게 보기">🔍 크게 보기</button>
+        <div class="page-bar"><span class="page-tag">1면</span><button class="page-zoom-btn" type="button" data-zoom="1" aria-label="1면 크게 보기">🔍 크게 보기</button></div>
         <img src="images/issue-01-p1.png" width="1489" height="2105" alt="글이랑 아이랑 제1호 1면 — 보름달은 왜 풍선처럼 커 보일까" loading="eager" decoding="async">
       </figure>
       <figure class="page-card" style="margin:0">
-        <span class="page-tag">2면</span>
-        <button class="page-zoom-btn" type="button" data-zoom="2" aria-label="2면 크게 보기">🔍 크게 보기</button>
+        <div class="page-bar"><span class="page-tag">2면</span><button class="page-zoom-btn" type="button" data-zoom="2" aria-label="2면 크게 보기">🔍 크게 보기</button></div>
         <img src="images/issue-01-p2.png" width="1489" height="2105" alt="글이랑 아이랑 제1호 2면" loading="lazy" decoding="async">
       </figure>
     </section>
 
     <section class="pages" id="pages-2" role="tabpanel" aria-labelledby="tab-2" data-issue="2" hidden>
       <figure class="page-card" style="margin:0">
-        <span class="page-tag">1면</span>
-        <button class="page-zoom-btn" type="button" data-zoom="1" aria-label="1면 크게 보기">🔍 크게 보기</button>
+        <div class="page-bar"><span class="page-tag">1면</span><button class="page-zoom-btn" type="button" data-zoom="1" aria-label="1면 크게 보기">🔍 크게 보기</button></div>
         <img src="images/issue-02-p1.png" width="1489" height="2105" alt="글이랑 아이랑 제2호 1면 — 겨울 논의 두루미와 청계천 우유병" loading="lazy" decoding="async">
       </figure>
       <figure class="page-card" style="margin:0">
-        <span class="page-tag">2면</span>
-        <button class="page-zoom-btn" type="button" data-zoom="2" aria-label="2면 크게 보기">🔍 크게 보기</button>
+        <div class="page-bar"><span class="page-tag">2면</span><button class="page-zoom-btn" type="button" data-zoom="2" aria-label="2면 크게 보기">🔍 크게 보기</button></div>
         <img src="images/issue-02-p2.png" width="1489" height="2105" alt="글이랑 아이랑 제2호 2면" loading="lazy" decoding="async">
       </figure>
     </section>
