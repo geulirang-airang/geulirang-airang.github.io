@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>글이랑 아이랑 — 5~8세 무료 어린이신문</title>
+<meta name="description" content="워킹맘 쌍둥이 엄마가 직접 읽는 5~8세 무료 어린이신문 「글이랑 아이랑」. 폰·패드에서 바로 읽고 인쇄·PDF 저장하세요.">
+<meta name="theme-color" content="#FBF3E4">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://geulirang-airang.github.io/">
+<meta property="og:title" content="글이랑 아이랑 — 5~8세 무료 어린이신문">
+<meta property="og:description" content="워킹맘 쌍둥이 엄마가 직접 읽는 5~8세 무료 어린이신문. 매일 새 호가 올라와요.">
+<meta property="og:image" content="https://geulirang-airang.github.io/images/issue-01-p1.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+@font-face {
+  font-family: 'Jua';
+  src: url('fonts/Jua-subset.woff') format('woff');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+:root {
+  --cream: #FBF3E4;
+  --cream-deep: #F3E6CF;
+  --paper: #FFFDF8;
+  --navy: #182D44;
+  --navy-soft: #3B5068;
+  --navy-faint: #7A8AA0;
+  --coral: #C3462A;
+  --coral-bright: #E25B3A;
+  --coral-soft: #FBE6DE;
+  --yellow: #F6C744;
+  --yellow-soft: #FDF0C8;
+  --mint: #DDEFE8;
+  --mint-deep: #2F7D6A;
+  --line: #E8D9BF;
+  --shadow: 0 10px 30px rgba(24, 45, 68, .10);
+  --radius: 22px;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body {
+  margin: 0;
+  color: var(--navy);
+  background:
+    radial-gradient(1200px 500px at 85% -120px, rgba(246, 199, 68, .28), transparent 60%),
+    radial-gradient(900px 500px at -10% 220px, rgba(195, 70, 42, .10), transparent 60%),
+    var(--cream);
+  font-family: Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', system-ui, -apple-system, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-tap-highlight-color: transparent;
+  padding-bottom: calc(112px + env(safe-area-inset-bottom));
+}
+a { color: inherit; }
+img { max-width: 100%; height: auto; display: block; }
+button { font: inherit; }
+
+.wrap { max-width: 880px; margin: 0 auto; padding: 0 16px; }
+
+/* ---------- 헤더 ---------- */
+.hero { padding: 26px 0 10px; text-align: center; }
+.brand-row {
+  display: inline-flex; align-items: center; gap: 14px;
+  text-align: left;
+}
+.brand-logo {
+  width: 74px; height: 74px; flex: none;
+  border-radius: 22px;
+  box-shadow: 0 6px 16px rgba(24, 45, 68, .14);
+  border: 3px solid #fff;
+  background: #fff;
+  object-fit: cover;
+}
+.brand-text { display: flex; flex-direction: column; gap: 2px; }
+.brand-kicker {
+  margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .06em;
+  color: var(--mint-deep);
+}
+.brand-title {
+  margin: 0; font-family: 'Jua', Pretendard, sans-serif; font-weight: 400;
+  font-size: clamp(30px, 7.4vw, 42px); line-height: 1.1; letter-spacing: -.01em;
+  color: var(--navy);
+}
+.brand-title .c { color: var(--coral-bright); }
+.hero-tagline {
+  margin: 14px auto 0; max-width: 540px;
+  font-size: 15px; line-height: 1.55; color: var(--navy-soft); font-weight: 600;
+}
+.hero-tagline strong { color: var(--coral); font-weight: 800; }
+.insta-pill {
+  display: inline-flex; align-items: center; gap: 7px;
+  margin-top: 14px; padding: 8px 16px;
+  background: var(--navy); color: #fff; text-decoration: none;
+  border-radius: 999px; font-size: 14px; font-weight: 700;
+  box-shadow: 0 6px 14px rgba(24, 45, 68, .18);
+  transition: transform .12s ease-out;
+}
+.insta-pill:active { transform: scale(.97); }
+.insta-pill .at { color: var(--yellow); }
+
+/* ---------- 호차 선택 ---------- */
+.issue-tabs {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  margin: 22px 0 16px;
+}
+.issue-tab {
+  position: relative; text-align: left;
+  border: 2px solid var(--line); background: var(--paper);
+  border-radius: 18px; padding: 13px 14px 12px;
+  color: var(--navy); cursor: pointer;
+  box-shadow: 0 3px 0 rgba(24, 45, 68, .06);
+  transition: transform .12s ease-out, border-color .15s, background .15s, box-shadow .15s;
+}
+.issue-tab:active { transform: scale(.985); }
+.issue-tab .no-line { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.issue-tab .no {
+  display: inline-block; padding: 2px 9px; border-radius: 999px;
+  font-size: 12px; font-weight: 800; letter-spacing: .01em;
+  background: var(--cream-deep); color: var(--navy-soft);
+}
+.issue-tab .date { font-size: 12px; font-weight: 700; color: var(--navy-faint); font-variant-numeric: tabular-nums; }
+.issue-tab .headline {
+  margin: 7px 0 0; font-size: 15px; font-weight: 800; line-height: 1.38; letter-spacing: -.01em;
+  color: var(--navy);
+}
+.issue-tab[aria-selected="true"] {
+  border-color: var(--coral-bright);
+  background: #fff;
+  box-shadow: 0 8px 20px rgba(195, 70, 42, .16), 0 0 0 1px var(--coral-bright) inset;
+}
+.issue-tab[aria-selected="true"] .no { background: var(--coral-bright); color: #fff; }
+.issue-tab[aria-selected="true"] .date { color: var(--coral); }
+.issue-tab[aria-selected="true"]::after {
+  content: '지금 보는 중';
+  position: absolute; top: -9px; right: 10px;
+  background: var(--coral-bright); color: #fff;
+  font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+  box-shadow: 0 3px 8px rgba(195, 70, 42, .3);
+}
+
+/* ---------- 현재 호 헤더 ---------- */
+.issue-head {
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 12px;
+  margin: 6px 2px 10px; flex-wrap: wrap;
+}
+.issue-head h2 {
+  margin: 0; font-family: 'Jua', Pretendard, sans-serif; font-weight: 400;
+  font-size: clamp(22px, 5.4vw, 28px); line-height: 1.25; color: var(--navy);
+}
+.issue-head .meta { font-size: 13px; font-weight: 700; color: var(--navy-faint); padding-bottom: 4px; }
+.issue-head .meta b { color: var(--coral); }
+
+.zoom-hint {
+  display: flex; align-items: center; gap: 8px;
+  margin: 0 2px 12px; font-size: 13px; color: var(--navy-soft); font-weight: 600;
+}
+.zoom-hint .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--yellow); box-shadow: 0 0 0 3px var(--yellow-soft); }
+
+/* ---------- 신문 지면 ---------- */
+.pages { display: flex; flex-direction: column; gap: 16px; }
+.page-card {
+  position: relative; background: #fff;
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  border: 1px solid rgba(24, 45, 68, .08);
+}
+.page-card img {
+  width: 100%; height: auto; cursor: zoom-in;
+  background: #fff;
+}
+.page-tag {
+  position: absolute; top: 10px; left: 10px;
+  background: rgba(24, 45, 68, .82); color: #fff;
+  font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px;
+  backdrop-filter: blur(4px); pointer-events: none;
+}
+.page-zoom-btn {
+  position: absolute; top: 8px; right: 8px;
+  border: 0; background: rgba(255, 253, 248, .92); color: var(--navy);
+  font-size: 12px; font-weight: 800; padding: 6px 11px; border-radius: 999px;
+  box-shadow: 0 3px 10px rgba(24, 45, 68, .18); cursor: pointer;
+}
+.page-zoom-btn:active { transform: scale(.96); }
+.pages[hidden] { display: none !important; }
+
+/* ---------- 인쇄 팁 ---------- */
+.tips {
+  margin: 18px 0 0; padding: 15px 16px;
+  background: var(--yellow-soft);
+  border: 1px solid #F0D98F; border-radius: 16px;
+  font-size: 13.5px; line-height: 1.6; color: #6A4A12;
+}
+.tips b { color: #4E3407; }
+.tips ul { margin: 6px 0 0; padding-left: 18px; }
+.tips li { margin: 3px 0; }
+
+/* ---------- 하단 인스타 ---------- */
+.footer-insta {
+  margin: 22px 0 8px; padding: 24px 18px;
+  background: linear-gradient(160deg, var(--navy) 0%, #263F5C 100%);
+  color: #fff; border-radius: var(--radius);
+  text-align: center; box-shadow: var(--shadow);
+}
+.footer-insta .badge {
+  display: inline-block; background: var(--yellow); color: var(--navy);
+  font-size: 12px; font-weight: 800; padding: 3px 11px; border-radius: 999px;
+}
+.footer-insta h3 {
+  margin: 10px 0 4px; font-family: 'Jua', Pretendard, sans-serif; font-weight: 400;
+  font-size: 23px; line-height: 1.3;
+}
+.footer-insta p { margin: 0 auto 14px; font-size: 14px; color: #D7E2EE; max-width: 420px; }
+.footer-insta p .at { color: var(--yellow); font-weight: 800; }
+.footer-insta .go {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--coral-bright); color: #fff; text-decoration: none;
+  padding: 12px 22px; border-radius: 999px; font-weight: 800; font-size: 15px;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, .22);
+}
+.footer-insta .go:active { transform: scale(.97); }
+.foot-note { text-align: center; font-size: 12px; color: var(--navy-faint); margin: 14px 0 4px; }
+
+/* ---------- 하단 고정 액션바 ---------- */
+.action-bar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+  background: rgba(251, 243, 228, .92);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border-top: 1px solid var(--line);
+}
+.action-inner {
+  max-width: 880px; margin: 0 auto;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 9px;
+}
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 54px; border-radius: 16px; border: 0;
+  font-size: 16px; font-weight: 800; letter-spacing: -.01em;
+  text-decoration: none; cursor: pointer;
+  transition: transform .12s ease-out, box-shadow .15s, opacity .15s;
+  padding: 0 10px; white-space: nowrap;
+}
+.btn:active { transform: scale(.97); }
+.btn-print {
+  background: var(--coral-bright); color: #fff;
+  box-shadow: 0 8px 18px rgba(226, 91, 58, .32);
+}
+.btn-pdf {
+  background: #fff; color: var(--navy);
+  border: 2px solid var(--navy);
+  box-shadow: 0 5px 12px rgba(24, 45, 68, .10);
+}
+.btn .em { font-size: 19px; line-height: 1; }
+
+/* ---------- 크게 보기 (라이트박스) ---------- */
+.lightbox {
+  position: fixed; inset: 0; z-index: 60;
+  background: rgba(12, 20, 30, .94);
+  overflow: auto; -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y pinch-zoom;
+  display: none;
+  padding: 56px 0 24px;
+}
+.lightbox.open { display: block; }
+.lightbox-inner { display: flex; justify-content: center; min-width: 100%; padding: 0 8px; }
+.lightbox img {
+  width: min(100%, 760px); max-width: none; height: auto;
+  border-radius: 6px; background: #fff; cursor: zoom-in;
+  transition: width .15s ease-out;
+}
+.lightbox.zoomed .lightbox-inner { padding: 0; min-width: max-content; }
+.lightbox.zoomed img { width: min(240vw, 1700px); }
+.lightbox-bar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 61;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 10px 12px calc(10px);
+  background: linear-gradient(rgba(12, 20, 30, .95), rgba(12, 20, 30, .75) 70%, transparent);
+  color: #fff;
+}
+.lightbox-bar .lb-title { font-size: 14px; font-weight: 700; }
+.lightbox-bar .lb-actions { display: flex; gap: 8px; }
+.lb-btn {
+  border: 0; border-radius: 999px; padding: 8px 14px;
+  font-size: 13px; font-weight: 800; cursor: pointer;
+  background: rgba(255, 255, 255, .16); color: #fff;
+}
+.lb-btn.strong { background: var(--yellow); color: var(--navy); }
+
+/* ---------- 인쇄 영역 (화면에서는 숨김) ---------- */
+#print-area { display: none; }
+
+/* ---------- 태블릿/데스크톱 ---------- */
+@media (min-width: 600px) {
+  .wrap { padding: 0 24px; }
+  .hero { padding: 40px 0 8px; }
+  .brand-logo { width: 86px; height: 86px; border-radius: 26px; }
+  .issue-tabs { gap: 14px; }
+  .issue-tab { padding: 16px 18px 15px; }
+  .issue-tab .headline { font-size: 17px; }
+  .action-bar { padding: 12px 24px calc(12px + env(safe-area-inset-bottom)); }
+  .action-inner { max-width: 560px; }
+}
+@media (min-width: 860px) {
+  .pages { gap: 22px; }
+  .page-card { border-radius: 18px; }
+}
+
+/* ---------- 인쇄 스타일 ---------- */
+@media print {
+  @page { size: A4 portrait; margin: 0; }
+  html, body {
+    margin: 0 !important; padding: 0 !important;
+    background: #fff !important;
+    width: 210mm;
+  }
+  body > *:not(#print-area) { display: none !important; }
+  #print-area { display: block !important; }
+  #print-area .print-page {
+    width: 210mm; height: 297mm;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+    page-break-after: always; break-after: page;
+    page-break-inside: avoid; break-inside: avoid;
+  }
+  #print-area .print-page:last-child { page-break-after: auto; break-after: auto; }
+  #print-area .print-page img {
+    width: 210mm; height: 297mm; max-width: none;
+    object-fit: contain; display: block; margin: 0 auto;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="hero">
+    <div class="brand-row">
+      <img class="brand-logo" src="favicon.png" alt="글이랑 아이랑 로고" width="86" height="86">
+      <div class="brand-text">
+        <p class="brand-kicker">매일 아침 새 호가 도착하는 무료 어린이신문</p>
+        <h1 class="brand-title">글<span class="c">이랑</span> 아이<span class="c">랑</span></h1>
+      </div>
+    </div>
+    <p class="hero-tagline">워킹맘 쌍둥이 엄마가 직접 읽는 <strong>5~8세 무료 어린이신문</strong></p>
+    <a class="insta-pill" href="https://www.instagram.com/geulirang_airang/" target="_blank" rel="noopener">
+      📷 인스타그램 <span class="at">@geulirang_airang</span>
+    </a>
+  </header>
+
+  <main>
+    <nav class="issue-tabs" role="tablist" aria-label="호차 선택">
+      <button class="issue-tab" role="tab" id="tab-1" data-issue="1" aria-selected="true" aria-controls="pages-1">
+        <span class="no-line"><span class="no">제1호</span><span class="date">26.12.28</span></span>
+        <span class="headline">보름달은 왜 풍선처럼 커 보일까</span>
+      </button>
+      <button class="issue-tab" role="tab" id="tab-2" data-issue="2" aria-selected="false" aria-controls="pages-2">
+        <span class="no-line"><span class="no">제2호</span><span class="date">26.12.29</span></span>
+        <span class="headline">겨울 논의 두루미와 청계천 우유병</span>
+      </button>
+    </nav>
+
+    <div class="issue-head">
+      <h2 id="issue-title">보름달은 왜 풍선처럼 커 보일까</h2>
+      <div class="meta" id="issue-meta"><b>제1호</b> · 2026년 12월 28일 월요일</div>
+    </div>
+    <p class="zoom-hint"><span class="dot" aria-hidden="true"></span>이미지를 누르면 크게 볼 수 있어요. 두 손가락으로 확대·이동도 돼요.</p>
+
+    <section class="pages" id="pages-1" role="tabpanel" aria-labelledby="tab-1" data-issue="1">
+      <figure class="page-card" style="margin:0">
+        <span class="page-tag">1면</span>
+        <button class="page-zoom-btn" type="button" data-zoom="1" aria-label="1면 크게 보기">🔍 크게 보기</button>
+        <img src="images/issue-01-p1.png" width="1489" height="2105" alt="글이랑 아이랑 제1호 1면 — 보름달은 왜 풍선처럼 커 보일까" loading="eager" decoding="async">
+      </figure>
+      <figure class="page-card" style="margin:0">
+        <span class="page-tag">2면</span>
+        <button class="page-zoom-btn" type="button" data-zoom="2" aria-label="2면 크게 보기">🔍 크게 보기</button>
+        <img src="images/issue-01-p2.png" width="1489" height="2105" alt="글이랑 아이랑 제1호 2면" loading="lazy" decoding="async">
+      </figure>
+    </section>
+
+    <section class="pages" id="pages-2" role="tabpanel" aria-labelledby="tab-2" data-issue="2" hidden>
+      <figure class="page-card" style="margin:0">
+        <span class="page-tag">1면</span>
+        <button class="page-zoom-btn" type="button" data-zoom="1" aria-label="1면 크게 보기">🔍 크게 보기</button>
+        <img src="images/issue-02-p1.png" width="1489" height="2105" alt="글이랑 아이랑 제2호 1면 — 겨울 논의 두루미와 청계천 우유병" loading="lazy" decoding="async">
+      </figure>
+      <figure class="page-card" style="margin:0">
+        <span class="page-tag">2면</span>
+        <button class="page-zoom-btn" type="button" data-zoom="2" aria-label="2면 크게 보기">🔍 크게 보기</button>
+        <img src="images/issue-02-p2.png" width="1489" height="2105" alt="글이랑 아이랑 제2호 2면" loading="lazy" decoding="async">
+      </figure>
+    </section>
+
+    <div class="tips">
+      <b>🖨️ 인쇄 팁</b>
+      <ul>
+        <li>‘바로 인쇄하기’를 누르면 지금 보고 있는 호의 <b>1·2면만</b> A4 세로 2장으로 깔끔하게 인쇄돼요.</li>
+        <li>‘양면 인쇄’를 켜면 A4 한 장에 1면·2면이 함께 들어가요.</li>
+        <li>휴대폰에서 인쇄 화면이 안 뜨면 브라우저 메뉴의 <b>공유 → 인쇄</b> 또는 <b>공유 → PDF로 저장</b>을 눌러 주세요.</li>
+      </ul>
+    </div>
+  </main>
+
+  <footer class="footer-insta">
+    <span class="badge">매일 무료</span>
+    <h3>새 호는 인스타그램에 가장 먼저!</h3>
+    <p>아이와 함께 읽을 오늘의 이야기, <span class="at">@geulirang_airang</span>을 팔로우하면 매일 아침 새 신문이 도착해요.</p>
+    <a class="go" href="https://www.instagram.com/geulirang_airang/" target="_blank" rel="noopener">📷 @geulirang_airang 팔로우하기</a>
+  </footer>
+  <p class="foot-note">글이랑 아이랑 · 5~8세 무료 어린이신문 · 무단 복제 배포는 삼가 주세요</p>
+</div>
+
+<div class="action-bar" role="group" aria-label="신문 인쇄와 저장">
+  <div class="action-inner">
+    <button class="btn btn-print" type="button" id="printBtn"><span class="em">🖨️</span>바로 인쇄하기</button>
+    <a class="btn btn-pdf" id="pdfBtn" href="pdf/issue-01.pdf" download="글이랑아이랑_제1호_261228.pdf" target="_blank" rel="noopener"><span class="em">📥</span>PDF 저장</a>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="신문 크게 보기">
+  <div class="lightbox-bar">
+    <span class="lb-title" id="lbTitle">1면 크게 보기</span>
+    <span class="lb-actions">
+      <button class="lb-btn strong" type="button" id="lbZoom">🔎 더 크게</button>
+      <button class="lb-btn" type="button" id="lbClose">✕ 닫기</button>
+    </span>
+  </div>
+  <div class="lightbox-inner">
+    <img id="lbImg" src="images/issue-01-p1.png" alt="">
+  </div>
+</div>
+
+<div id="print-area" aria-hidden="true"></div>
+
+<script>
+(function () {
+  var ISSUES = {
+    '1': {
+      no: '제1호',
+      meta: '2026년 12월 28일 월요일',
+      title: '보름달은 왜 풍선처럼 커 보일까',
+      pages: ['images/issue-01-p1.png', 'images/issue-01-p2.png'],
+      pdf: 'pdf/issue-01.pdf',
+      pdfName: '글이랑아이랑_제1호_261228.pdf'
+    },
+    '2': {
+      no: '제2호',
+      meta: '2026년 12월 29일 화요일',
+      title: '겨울 논의 두루미와 청계천 우유병',
+      pages: ['images/issue-02-p1.png', 'images/issue-02-p2.png'],
+      pdf: 'pdf/issue-02.pdf',
+      pdfName: '글이랑아이랑_제2호_261229.pdf'
+    }
+  };
+  var current = '1';
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.issue-tab'));
+  var panels = Array.prototype.slice.call(document.querySelectorAll('.issue-pages, .pages[data-issue]'));
+  var titleEl = document.getElementById('issue-title');
+  var metaEl = document.getElementById('issue-meta');
+  var pdfBtn = document.getElementById('pdfBtn');
+  var printBtn = document.getElementById('printBtn');
+  var printArea = document.getElementById('print-area');
+  var lightbox = document.getElementById('lightbox');
+  var lbImg = document.getElementById('lbImg');
+  var lbTitle = document.getElementById('lbTitle');
+  var lbZoom = document.getElementById('lbZoom');
+  var lbClose = document.getElementById('lbClose');
+  var baseTitle = '글이랑 아이랑 — 5~8세 무료 어린이신문';
+
+  function buildPrintArea(issue) {
+    printArea.innerHTML = '';
+    issue.pages.forEach(function (src, i) {
+      var wrap = document.createElement('div');
+      wrap.className = 'print-page';
+      var img = document.createElement('img');
+      img.src = src;
+      img.alt = issue.no + ' ' + (i + 1) + '면';
+      wrap.appendChild(img);
+      printArea.appendChild(wrap);
+    });
+  }
+
+  function selectIssue(id, opts) {
+    if (!ISSUES[id]) id = '1';
+    current = id;
+    var issue = ISSUES[id];
+    tabs.forEach(function (t) {
+      t.setAttribute('aria-selected', t.getAttribute('data-issue') === id ? 'true' : 'false');
+      t.tabIndex = t.getAttribute('data-issue') === id ? 0 : -1;
+    });
+    panels.forEach(function (p) {
+      if (p.getAttribute('data-issue') === id) p.removeAttribute('hidden');
+      else p.setAttribute('hidden', '');
+    });
+    titleEl.textContent = issue.title;
+    metaEl.innerHTML = '<b>' + issue.no + '</b> · ' + issue.meta;
+    pdfBtn.href = issue.pdf;
+    pdfBtn.setAttribute('download', issue.pdfName);
+    document.title = issue.no + ' · ' + issue.title + ' | 글이랑 아이랑';
+    buildPrintArea(issue);
+    // lazy 이미지가 인쇄 전에 바로 로드되도록 미리 불러옴
+    issue.pages.forEach(function (src) { var im = new Image(); im.src = src; });
+    if (!opts || !opts.silent) {
+      try { history.replaceState(null, '', id === '1' ? '#issue-1' : '#issue-2'); } catch (e) {}
+    }
+  }
+
+  tabs.forEach(function (t) {
+    t.addEventListener('click', function () { selectIssue(t.getAttribute('data-issue')); });
+    t.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        var next = t.getAttribute('data-issue') === '1' ? '2' : '1';
+        selectIssue(next);
+        document.getElementById('tab-' + next).focus();
+      }
+    });
+  });
+
+  // 이미지 크게 보기
+  function openLightbox(panelIssue, pageNo, src, alt) {
+    lbImg.src = src;
+    lbImg.alt = alt || '';
+    lbTitle.textContent = ISSUE_LABEL(panelIssue) + ' ' + pageNo + '면 크게 보기';
+    lightbox.classList.remove('zoomed');
+    lbZoom.textContent = '🔎 더 크게';
+    lightbox.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function ISSUE_LABEL(id) { return ISSUES[id] ? ISSUES[id].no : ''; }
+  function closeLightbox() {
+    lightbox.classList.remove('open', 'zoomed');
+    document.body.style.overflow = '';
+  }
+  document.querySelectorAll('.pages[data-issue]').forEach(function (panel) {
+    var issueId = panel.getAttribute('data-issue');
+    var imgs = panel.querySelectorAll('.page-card img');
+    var buttons = panel.querySelectorAll('.page-zoom-btn');
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var n = parseInt(b.getAttribute('data-zoom'), 10);
+        var img = imgs[n - 1];
+        openLightbox(issueId, n, img.getAttribute('src'), img.getAttribute('alt'));
+      });
+    });
+    imgs.forEach(function (img, idx) {
+      img.addEventListener('click', function () {
+        openLightbox(issueId, idx + 1, img.getAttribute('src'), img.getAttribute('alt'));
+      });
+    });
+  });
+  lbImg.addEventListener('click', function () {
+    var zoomed = lightbox.classList.toggle('zoomed');
+    lbZoom.textContent = zoomed ? '⤡ 화면에 맞추기' : '🔎 더 크게';
+  });
+  lbZoom.addEventListener('click', function () {
+    var zoomed = lightbox.classList.toggle('zoomed');
+    lbZoom.textContent = zoomed ? '⤡ 화면에 맞추기' : '🔎 더 크게';
+  });
+  lbClose.addEventListener('click', closeLightbox);
+  lightbox.addEventListener('click', function (e) {
+    if (e.target === lightbox || e.target.classList.contains('lightbox-inner')) closeLightbox();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && lightbox.classList.contains('open')) closeLightbox();
+  });
+
+  // 인쇄
+  printBtn.addEventListener('click', function () {
+    window.print();
+  });
+  window.addEventListener('beforeprint', function () {
+    // 항상 현재 선택된 호가 인쇄되도록 보장
+    buildPrintArea(ISSUES[current]);
+  });
+
+  // 해시로 바로가기 (#issue-2)
+  function readHash() {
+    var h = (location.hash || '').toLowerCase();
+    if (h === '#issue-2' || h === '#2') return '2';
+    if (h === '#issue-1' || h === '#1') return '1';
+    return '1';
+  }
+  window.addEventListener('hashchange', function () { selectIssue(readHash(), { silent: true }); });
+
+  selectIssue(readHash(), { silent: true });
+})();
+</script>
+</body>
+</html>
