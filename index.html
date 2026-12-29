@@ -320,39 +320,77 @@ button { font: inherit; }
 }
 .btn .em { font-size: 19px; line-height: 1; }
 
-/* ---------- 크게 보기 (라이트박스) ---------- */
+/* ---------- 크게 보기 (라이트박스: 스와이프 전환 + 핀치 줌) ---------- */
 .lightbox {
   position: fixed; inset: 0; z-index: 60;
-  background: rgba(12, 20, 30, .94);
-  overflow: auto; -webkit-overflow-scrolling: touch;
-  touch-action: pan-x pan-y pinch-zoom;
+  background: rgba(12, 20, 30, .96);
+  overflow: hidden;
   display: none;
-  padding: 56px 0 24px;
+  touch-action: none;
+  overscroll-behavior: contain;
 }
 .lightbox.open { display: block; }
-.lightbox-inner { display: flex; justify-content: center; min-width: 100%; padding: 0 8px; }
-.lightbox img {
-  width: min(100%, 760px); max-width: none; height: auto;
-  border-radius: 6px; background: #fff; cursor: zoom-in;
-  transition: width .15s ease-out;
-}
-.lightbox.zoomed .lightbox-inner { padding: 0; min-width: max-content; }
-.lightbox.zoomed img { width: min(240vw, 1700px); }
 .lightbox-bar {
-  position: fixed; top: 0; left: 0; right: 0; z-index: 61;
+  position: absolute; top: 0; left: 0; right: 0; z-index: 62;
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  padding: 10px 12px calc(10px);
-  background: linear-gradient(rgba(12, 20, 30, .95), rgba(12, 20, 30, .75) 70%, transparent);
+  padding: 8px 10px;
+  background: linear-gradient(rgba(12, 20, 30, .97), rgba(12, 20, 30, .82) 75%, transparent);
   color: #fff;
 }
-.lightbox-bar .lb-title { font-size: 14px; font-weight: 700; }
-.lightbox-bar .lb-actions { display: flex; gap: 8px; }
-.lb-btn {
-  border: 0; border-radius: 999px; padding: 8px 14px;
-  font-size: 13px; font-weight: 800; cursor: pointer;
-  background: rgba(255, 255, 255, .16); color: #fff;
+.lb-left, .lb-actions { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.lightbox-bar .lb-title {
+  font-size: 13.5px; font-weight: 800; letter-spacing: -.01em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
 }
-.lb-btn.strong { background: var(--yellow); color: var(--navy); }
+.lb-btn {
+  border: 0; border-radius: 999px; padding: 7px 12px;
+  font-size: 12.5px; font-weight: 800; line-height: 1.25; cursor: pointer;
+  background: rgba(255, 255, 255, .16); color: #fff; white-space: nowrap;
+}
+.lb-btn:active { transform: scale(.96); }
+.lb-reset {
+  background: rgba(246, 199, 68, .95); color: var(--navy);
+  padding: 6px 10px; font-size: 12px; font-variant-numeric: tabular-nums;
+}
+.lb-nav {
+  flex: none; width: 34px; height: 34px; padding: 0 0 2px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 0; border-radius: 999px;
+  background: rgba(255, 255, 255, .16); color: #fff;
+  font-size: 20px; font-weight: 800; line-height: 1; cursor: pointer;
+}
+.lb-nav:disabled { opacity: .28; cursor: default; }
+.lb-nav:not(:disabled):active { transform: scale(.94); }
+.lightbox-stage {
+  position: absolute; inset: 0;
+  overflow: hidden;
+  touch-action: none;
+  -webkit-user-select: none; user-select: none;
+  cursor: grab;
+}
+.lightbox-stage.dragging { cursor: grabbing; }
+.lightbox-track {
+  display: flex; width: 100%; height: 100%;
+  will-change: transform;
+}
+.lightbox-track.anim { transition: transform .26s cubic-bezier(.22, .61, .36, 1); }
+.lightbox-slide {
+  flex: 0 0 100%; width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  padding: 56px 8px 12px;
+}
+.lightbox-slide img {
+  max-width: min(100%, 760px); max-height: 100%;
+  width: auto; height: auto;
+  border-radius: 6px; background: #fff;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, .45);
+  transform-origin: center center;
+  will-change: transform;
+  -webkit-user-drag: none; user-select: none;
+  transition: none;
+}
+.lightbox-slide img.zoom-anim { transition: transform .2s ease-out; }
 
 /* ---------- 인쇄 영역 (화면에서는 숨김) ---------- */
 #print-area { display: none; }
@@ -445,7 +483,7 @@ button { font: inherit; }
       </div>
       <h2 id="issue-title">겨울 논의 두루미와 청계천 우유병</h2>
     </header>
-    <p class="zoom-hint"><span class="dot" aria-hidden="true"></span>이미지를 누르면 크게 볼 수 있어요. 두 손가락으로 확대·이동도 돼요.</p>
+    <p class="zoom-hint"><span class="dot" aria-hidden="true"></span>이미지를 누르면 크게 볼 수 있어요. 크게 보기에서 좌우로 넘기고, 두 손가락으로 확대·이동할 수 있어요.</p>
 
     <div id="pagesHost"></div>
 
@@ -477,14 +515,18 @@ button { font: inherit; }
 
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="신문 크게 보기">
   <div class="lightbox-bar">
-    <span class="lb-title" id="lbTitle">1면 크게 보기</span>
-    <span class="lb-actions">
-      <button class="lb-btn strong" type="button" id="lbZoom">🔎 더 크게</button>
+    <div class="lb-left">
+      <button class="lb-nav" type="button" id="lbPrev" aria-label="이전 면" disabled>‹</button>
+      <span class="lb-title" id="lbTitle">제2호 · 1 / 2면</span>
+    </div>
+    <div class="lb-actions">
+      <button class="lb-btn lb-reset" type="button" id="lbReset" aria-label="배율 100%로 초기화" hidden>100%</button>
+      <button class="lb-nav" type="button" id="lbNext" aria-label="다음 면">›</button>
       <button class="lb-btn" type="button" id="lbClose">✕ 닫기</button>
-    </span>
+    </div>
   </div>
-  <div class="lightbox-inner">
-    <img id="lbImg" src="images/issue-02-p1.png" alt="">
+  <div class="lightbox-stage" id="lbStage">
+    <div class="lightbox-track" id="lbTrack"></div>
   </div>
 </div>
 
@@ -548,10 +590,13 @@ button { font: inherit; }
   var printBtn = document.getElementById('printBtn');
   var printArea = document.getElementById('print-area');
   var lightbox = document.getElementById('lightbox');
-  var lbImg = document.getElementById('lbImg');
   var lbTitle = document.getElementById('lbTitle');
-  var lbZoom = document.getElementById('lbZoom');
+  var lbPrev = document.getElementById('lbPrev');
+  var lbNext = document.getElementById('lbNext');
+  var lbReset = document.getElementById('lbReset');
   var lbClose = document.getElementById('lbClose');
+  var lbStage = document.getElementById('lbStage');
+  var lbTrack = document.getElementById('lbTrack');
 
   function pad2(n) { return n < 10 ? '0' + n : String(n); }
   function dateInfo(dateStr) {
@@ -617,10 +662,10 @@ button { font: inherit; }
         section.appendChild(figure);
         zoomBtn.addEventListener('click', function (e) {
           e.stopPropagation();
-          openLightbox(issue.id, pageNo, src, img.alt);
+          openLightbox(issue.id, pageNo);
         });
         img.addEventListener('click', function () {
-          openLightbox(issue.id, pageNo, src, img.alt);
+          openLightbox(issue.id, pageNo);
         });
       });
       pagesHost.appendChild(section);
@@ -640,35 +685,378 @@ button { font: inherit; }
     });
   }
 
-  /* ---------- 크게 보기 (라이트박스) ---------- */
-  function openLightbox(issueId, pageNo, src, alt) {
+  /* ---------- 크게 보기 (라이트박스: 스와이프 페이지 전환 + 핀치 줌) ---------- */
+  var lbIssue = null;               // 지금 크게 보기 중인 호
+  var lbPages = [];                 // 그 호의 지면 이미지 목록
+  var lbIndex = 0;                  // 현재 면 (0부터)
+  var lbScale = 1, lbTx = 0, lbTy = 0;  // 현재 면 이미지의 확대 배율·이동
+  var LB_MIN_SCALE = 1, LB_MAX_SCALE = 4, LB_ZOOM_ON = 1.02;
+  var lastStageW = 0;
+
+  function curImg() {
+    var imgs = lbTrack.querySelectorAll('img');
+    return imgs[lbIndex] || null;
+  }
+  // 현재 변환(이동 반영)의 중심에서 원래(변환 전) 이미지 중심을 구함
+  function baseCenter(img) {
+    var r = img.getBoundingClientRect();
+    var t = (img === curImg()) ? { x: lbTx, y: lbTy } : { x: 0, y: 0 };
+    return { x: r.left + r.width / 2 - t.x, y: r.top + r.height / 2 - t.y };
+  }
+  // 이미지가 무대 경계를 벗어나 빈 곳이 보이지 않도록 이동값을 제한
+  function clampTranslate(tx, ty, s, img) {
+    var st = lbStage.getBoundingClientRect();
+    var C = baseCenter(img);
+    var cx = C.x - (st.left + st.width / 2);
+    var cy = C.y - (st.top + st.height / 2);
+    var w = img.offsetWidth * s, h = img.offsetHeight * s;
+    if (w > st.width) {
+      var mx = (w - st.width) / 2;
+      tx = Math.max(-mx - cx, Math.min(mx - cx, tx));
+    } else {
+      tx = 0;
+    }
+    if (h > st.height) {
+      var my = (h - st.height) / 2;
+      ty = Math.max(-my - cy, Math.min(my - cy, ty));
+    } else {
+      ty = 0;
+    }
+    return { x: tx, y: ty };
+  }
+  function updateZoomUi() {
+    var zoomed = lbScale > LB_ZOOM_ON;
+    lbReset.hidden = !zoomed;
+    lbReset.setAttribute('aria-label', '배율 100%로 초기화 (현재 ' + Math.round(lbScale * 100) + '%)');
+    lightbox.classList.toggle('is-zoomed', zoomed);
+  }
+  function applyZoom(s, tx, ty, animate) {
+    var img = curImg();
+    if (!img) return;
+    lbScale = s; lbTx = tx; lbTy = ty;
+    img.classList.toggle('zoom-anim', !!animate);
+    img.style.transform = 'translate3d(' + tx.toFixed(2) + 'px,' + ty.toFixed(2) + 'px,0) scale(' + s.toFixed(4) + ')';
+    updateZoomUi();
+  }
+  function resetZoom(animate) {
+    var imgs = lbTrack.querySelectorAll('img');
+    for (var i = 0; i < imgs.length; i++) {
+      imgs[i].classList.toggle('zoom-anim', !!animate);
+      imgs[i].style.transform = '';
+    }
+    lbScale = 1; lbTx = 0; lbTy = 0;
+    updateZoomUi();
+    if (animate) {
+      window.setTimeout(function () {
+        var list = lbTrack.querySelectorAll('img');
+        for (var j = 0; j < list.length; j++) list[j].classList.remove('zoom-anim');
+      }, 230);
+    }
+  }
+  function setTrackTransform(animate) {
+    var W = lbStage.clientWidth || 1;
+    lbTrack.classList.toggle('anim', !!animate);
+    lbTrack.style.transform = 'translate3d(' + (-lbIndex * W) + 'px,0,0)';
+  }
+  function updateLbBar() {
+    if (!lbIssue) return;
+    lbTitle.textContent = issueNo(lbIssue) + ' · ' + (lbIndex + 1) + ' / ' + lbPages.length + '면';
+    lbPrev.disabled = lbIndex <= 0;
+    lbNext.disabled = lbIndex >= lbPages.length - 1;
+  }
+  function goToPage(index, instant) {
+    if (!lbIssue) return;
+    index = Math.max(0, Math.min(lbPages.length - 1, index));
+    resetZoom(false);
+    lbIndex = index;
+    updateLbBar();
+    setTrackTransform(!instant);
+  }
+  function openLightbox(issueId, pageNo) {
     var issue = findIssue(issueId);
-    lbImg.src = src;
-    lbImg.alt = alt || '';
-    lbTitle.textContent = (issue ? issueNo(issue) : '') + ' ' + pageNo + '면 크게 보기';
-    lightbox.classList.remove('zoomed');
-    lbZoom.textContent = '🔎 더 크게';
+    if (!issue) return;
+    lbIssue = issue;
+    lbPages = issue.pages.slice();
+    lbIndex = Math.max(0, Math.min(lbPages.length - 1, (pageNo || 1) - 1));
+    lbTrack.innerHTML = '';
+    lbPages.forEach(function (src, idx) {
+      var slide = document.createElement('div');
+      slide.className = 'lightbox-slide';
+      var img = document.createElement('img');
+      img.src = src;
+      img.alt = '글이랑 아이랑 ' + issueNo(issue) + ' ' + (idx + 1) + '면' + (idx === 0 ? ' — ' + issue.title : '');
+      img.draggable = false;
+      img.decoding = 'async';
+      slide.appendChild(img);
+      lbTrack.appendChild(slide);
+    });
+    gesture.mode = 'none';
+    mouseActive = false;
     lightbox.classList.add('open');
     document.body.style.overflow = 'hidden';
+    lbStage.classList.remove('dragging');
+    resetZoom(false);
+    updateLbBar();
+    setTrackTransform(false);
+    lastStageW = lbStage.clientWidth;
   }
   function closeLightbox() {
-    lightbox.classList.remove('open', 'zoomed');
+    if (!lightbox.classList.contains('open')) return;
+    lightbox.classList.remove('open', 'is-zoomed');
     document.body.style.overflow = '';
+    resetZoom(false);
+    gesture.mode = 'none';
+    mouseActive = false;
+    lbStage.classList.remove('dragging');
+    lbIssue = null;
   }
-  lbImg.addEventListener('click', function () {
-    var zoomed = lightbox.classList.toggle('zoomed');
-    lbZoom.textContent = zoomed ? '⤡ 화면에 맞추기' : '🔎 더 크게';
+
+  /* ---- 제스처: 한 손가락 스와이프(1x) / 핀치 줌(두 손가락) / 팬(확대 중) ---- */
+  var gesture = {
+    mode: 'none',
+    startX: 0, startY: 0, lastX: 0, lastT: 0, vx: 0,
+    baseTx: 0, baseTy: 0,
+    swipeDx: 0, moved: false, downTargetImg: false, downTime: 0,
+    pinchS0: 1, pinchD0: 1, pinchQ0x: 0, pinchQ0y: 0
+  };
+  var mouseActive = false;
+
+  function pointDist(a, b) {
+    var dx = a.clientX - b.clientX, dy = a.clientY - b.clientY;
+    return Math.sqrt(dx * dx + dy * dy) || 1;
+  }
+  function pointMid(a, b) {
+    return { x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2 };
+  }
+  function isImgTarget(target) {
+    return !!(target && target.closest && target.closest('.lightbox-slide img'));
+  }
+
+  function beginSwipe(x, y) {
+    gesture.mode = 'swipe';
+    gesture.startX = x; gesture.startY = y;
+    gesture.lastX = x; gesture.lastT = Date.now(); gesture.vx = 0;
+    gesture.swipeDx = 0; gesture.moved = false;
+    lbTrack.classList.remove('anim');
+    lbStage.classList.add('dragging');
+  }
+  function beginPan(x, y) {
+    gesture.mode = 'pan';
+    gesture.startX = x; gesture.startY = y;
+    gesture.baseTx = lbTx; gesture.baseTy = lbTy;
+    gesture.moved = false;
+    var img = curImg();
+    if (img) img.classList.remove('zoom-anim');
+    lbStage.classList.add('dragging');
+  }
+  function beginPinch(a, b) {
+    if (gesture.mode === 'swipe') {
+      lbTrack.classList.remove('anim');
+      setTrackTransform(false);
+      gesture.swipeDx = 0;
+    }
+    var img = curImg();
+    if (!img) return;
+    var C = baseCenter(img);
+    var m = pointMid(a, b);
+    gesture.mode = 'pinch';
+    gesture.pinchS0 = lbScale;
+    gesture.pinchD0 = pointDist(a, b);
+    gesture.pinchQ0x = (m.x - C.x - lbTx) / lbScale;
+    gesture.pinchQ0y = (m.y - C.y - lbTy) / lbScale;
+    gesture.moved = true;
+    img.classList.remove('zoom-anim');
+    lbStage.classList.add('dragging');
+  }
+  function movePinch(a, b) {
+    var img = curImg();
+    if (!img) return;
+    var C = baseCenter(img);
+    var m = pointMid(a, b);
+    var s = gesture.pinchS0 * pointDist(a, b) / gesture.pinchD0;
+    s = Math.max(LB_MIN_SCALE, Math.min(LB_MAX_SCALE, s));
+    var tx = m.x - C.x - gesture.pinchQ0x * s;
+    var ty = m.y - C.y - gesture.pinchQ0y * s;
+    var cl = clampTranslate(tx, ty, s, img);
+    applyZoom(s, cl.x, cl.y, false);
+  }
+  function panMove(dx, dy) {
+    var img = curImg();
+    if (!img || lbScale <= LB_ZOOM_ON) return;
+    var cl = clampTranslate(gesture.baseTx + dx, gesture.baseTy + dy, lbScale, img);
+    applyZoom(lbScale, cl.x, cl.y, false);
+  }
+  function swipeMove(dx) {
+    var W = lbStage.clientWidth || 1;
+    var atStart = lbIndex <= 0, atEnd = lbIndex >= lbPages.length - 1;
+    var d = dx;
+    if ((dx > 0 && atStart) || (dx < 0 && atEnd)) d = dx * 0.28;
+    gesture.swipeDx = dx;
+    lbTrack.style.transform = 'translate3d(' + (-lbIndex * W + d) + 'px,0,0)';
+  }
+  function endSwipe() {
+    gesture.mode = 'none';
+    lbStage.classList.remove('dragging');
+    if (!gesture.moved) {
+      // 움직임 없는 탭: 이미지가 아닌 어두운 배경이면 닫기 (이미지 탭은 아무 일도 하지 않음)
+      if (!gesture.downTargetImg) closeLightbox();
+      else setTrackTransform(true);
+      return;
+    }
+    var W = lbStage.clientWidth || 1;
+    var dx = gesture.swipeDx;
+    var far = Math.abs(dx) > Math.min(90, W * 0.2);
+    var fast = Math.abs(gesture.vx) > 0.35 && Math.abs(dx) > 20;
+    var dir = dx < 0 ? 1 : -1;
+    var target = lbIndex + dir;
+    if ((far || fast) && target >= 0 && target < lbPages.length) goToPage(target);
+    else setTrackTransform(true);
+  }
+  function endPan() {
+    gesture.mode = 'none';
+    lbStage.classList.remove('dragging');
+    if (!gesture.moved && !gesture.downTargetImg) { closeLightbox(); return; }
+    if (lbScale <= LB_ZOOM_ON) resetZoom(false);
+    else updateZoomUi();
+  }
+  function endPinchIfDone() {
+    if (lbScale <= LB_ZOOM_ON) resetZoom(false);
+    else updateZoomUi();
+  }
+
+  lbStage.addEventListener('touchstart', function (e) {
+    if (!lightbox.classList.contains('open')) return;
+    if (e.touches.length >= 2) {
+      e.preventDefault();
+      gesture.downTargetImg = isImgTarget(e.target);
+      beginPinch(e.touches[0], e.touches[1]);
+      return;
+    }
+    if (e.touches.length === 1 && gesture.mode !== 'pinch') {
+      var t = e.touches[0];
+      gesture.downTargetImg = isImgTarget(e.target);
+      gesture.downTime = Date.now();
+      if (lbScale > LB_ZOOM_ON) beginPan(t.clientX, t.clientY);
+      else beginSwipe(t.clientX, t.clientY);
+    }
+  }, { passive: false });
+
+  lbStage.addEventListener('touchmove', function (e) {
+    if (!lightbox.classList.contains('open') || gesture.mode === 'none') return;
+    e.preventDefault();
+    if (gesture.mode === 'pinch' && e.touches.length >= 2) {
+      movePinch(e.touches[0], e.touches[1]);
+      return;
+    }
+    if (e.touches.length !== 1) return;
+    var t = e.touches[0];
+    var dx = t.clientX - gesture.startX, dy = t.clientY - gesture.startY;
+    if (Math.abs(dx) > 3 || Math.abs(dy) > 3) gesture.moved = true;
+    if (gesture.mode === 'pan') {
+      panMove(dx, dy);
+    } else if (gesture.mode === 'swipe') {
+      var now = Date.now(), dt = now - gesture.lastT;
+      if (dt > 0) {
+        gesture.vx = (t.clientX - gesture.lastX) / dt;
+        gesture.lastX = t.clientX; gesture.lastT = now;
+      }
+      swipeMove(dx);
+    }
+  }, { passive: false });
+
+  lbStage.addEventListener('touchend', function (e) {
+    if (gesture.mode === 'none') return;
+    if (gesture.mode === 'pinch') {
+      if (e.touches.length >= 2) return;
+      if (e.touches.length === 1) {
+        var t = e.touches[0];
+        if (lbScale > LB_ZOOM_ON) beginPan(t.clientX, t.clientY);
+        else beginSwipe(t.clientX, t.clientY);
+        gesture.downTargetImg = true;   // 핀치 직후 남은 손가락은 탭으로 닫지 않음
+        gesture.moved = true;
+        return;
+      }
+      gesture.mode = 'none';
+      lbStage.classList.remove('dragging');
+      endPinchIfDone();
+      return;
+    }
+    if (gesture.mode === 'swipe') endSwipe();
+    else if (gesture.mode === 'pan') endPan();
+  }, { passive: false });
+
+  lbStage.addEventListener('touchcancel', function () {
+    if (gesture.mode === 'none') return;
+    var m = gesture.mode;
+    gesture.mode = 'none';
+    lbStage.classList.remove('dragging');
+    if (m === 'swipe') setTrackTransform(true);
+    else if (m === 'pinch' || (m === 'pan' && lbScale <= LB_ZOOM_ON)) endPinchIfDone();
   });
-  lbZoom.addEventListener('click', function () {
-    var zoomed = lightbox.classList.toggle('zoomed');
-    lbZoom.textContent = zoomed ? '⤡ 화면에 맞추기' : '🔎 더 크게';
+
+  // 데스크톱: 마우스 드래그로도 넘기기·이동
+  lbStage.addEventListener('mousedown', function (e) {
+    if (e.button !== 0 || !lightbox.classList.contains('open')) return;
+    e.preventDefault();
+    mouseActive = true;
+    gesture.downTargetImg = isImgTarget(e.target);
+    gesture.downTime = Date.now();
+    if (lbScale > LB_ZOOM_ON) beginPan(e.clientX, e.clientY);
+    else beginSwipe(e.clientX, e.clientY);
   });
+  window.addEventListener('mousemove', function (e) {
+    if (!mouseActive || gesture.mode === 'none' || gesture.mode === 'pinch') return;
+    var dx = e.clientX - gesture.startX, dy = e.clientY - gesture.startY;
+    if (Math.abs(dx) > 3 || Math.abs(dy) > 3) gesture.moved = true;
+    if (gesture.mode === 'pan') {
+      panMove(dx, dy);
+    } else if (gesture.mode === 'swipe') {
+      var now = Date.now(), dt = now - gesture.lastT;
+      if (dt > 0) {
+        gesture.vx = (e.clientX - gesture.lastX) / dt;
+        gesture.lastX = e.clientX; gesture.lastT = now;
+      }
+      swipeMove(dx);
+    }
+  });
+  window.addEventListener('mouseup', function () {
+    if (!mouseActive) return;
+    mouseActive = false;
+    if (gesture.mode === 'swipe') endSwipe();
+    else if (gesture.mode === 'pan') endPan();
+  });
+
+  // iOS Safari 페이지 핀치 방지 + 롱프레스 메뉴 방지
+  lbStage.addEventListener('gesturestart', function (e) { e.preventDefault(); });
+  lbStage.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+  lbPrev.addEventListener('click', function () { goToPage(lbIndex - 1); });
+  lbNext.addEventListener('click', function () { goToPage(lbIndex + 1); });
+  lbReset.addEventListener('click', function () { resetZoom(true); });
   lbClose.addEventListener('click', closeLightbox);
-  lightbox.addEventListener('click', function (e) {
-    if (e.target === lightbox || e.target.classList.contains('lightbox-inner')) closeLightbox();
+  lbTrack.addEventListener('transitionend', function (e) {
+    if (e.target === lbTrack && e.propertyName === 'transform') lbTrack.classList.remove('anim');
   });
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && lightbox.classList.contains('open')) closeLightbox();
+    if (!lightbox.classList.contains('open')) return;
+    if (e.key === 'Escape') { closeLightbox(); return; }
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      if (lbIndex < lbPages.length - 1) goToPage(lbIndex + 1);
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      if (lbIndex > 0) goToPage(lbIndex - 1);
+    } else if (e.key === '0') {
+      if (lbScale > LB_ZOOM_ON) resetZoom(true);
+    }
+  });
+  window.addEventListener('resize', function () {
+    if (!lightbox.classList.contains('open')) return;
+    var w = lbStage.clientWidth;
+    if (w === lastStageW) return;
+    lastStageW = w;
+    resetZoom(false);
+    setTrackTransform(false);
   });
 
   /* ---------- 월별 필터 칩 ---------- */
