@@ -472,8 +472,8 @@ button { font: inherit; }
       <button class="nav-arrow" type="button" id="prevBtn" aria-label="이전 호">&lsaquo;</button>
       <div class="issue-picker" id="issuePicker">
         <button class="issue-select-btn" type="button" id="selectBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="issueListbox">
-          <span class="sel-no" id="selectNo">제4호</span>
-          <span class="sel-date" id="selectDate">12.30</span>
+          <span class="sel-no" id="selectNo">제5호</span>
+          <span class="sel-date" id="selectDate">01.01</span>
           <span class="sel-title" id="selectTitle"></span>
           <span class="sel-caret" aria-hidden="true">&#9662;</span>
         </button>
@@ -494,7 +494,7 @@ button { font: inherit; }
       <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg>
       프린트
     </button>
-    <a class="act act-pdf" id="pdfBtn" href="pdf/issue-04.pdf" download="글이랑아이랑_제4호_261231.pdf" target="_blank" rel="noopener">
+    <a class="act act-pdf" id="pdfBtn" href="pdf/issue-05.pdf" download="글이랑아이랑_제5호_270101.pdf" target="_blank" rel="noopener">
       <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11v6"/><path d="M9.5 14.5 12 17l2.5-2.5"/></svg>
       PDF 저장
     </a>
@@ -505,7 +505,7 @@ button { font: inherit; }
   </div>
 
   <p class="issue-caption">
-    <span class="cap-no" id="issueNo">제4호</span><span class="cap-sep">·</span><span class="cap-date" id="issueDate">2026년 12월 31일 목요일</span><span class="cap-sep">·</span><span class="cap-title" id="issue-title">2026년 마지막 밤, 보신각 종을 누가 울릴까요?</span>
+    <span class="cap-no" id="issueNo">제5호</span><span class="cap-sep">·</span><span class="cap-date" id="issueDate">2027년 1월 1일 금요일</span><span class="cap-sep">·</span><span class="cap-title" id="issue-title">새해 첫 해는 어디에서 먼저 뜰까요?</span>
     <span class="cap-hint">면을 누르면 크게 보기 — 좌우로 넘기고 두 손가락으로 확대할 수 있어요</span>
   </p>
 
@@ -532,7 +532,7 @@ button { font: inherit; }
 
 <div class="sheet-backdrop" id="imgBackdrop" hidden></div>
 <div class="sheet" id="imgSheet" role="dialog" aria-modal="true" aria-labelledby="imgSheetTitle" hidden>
-  <h2 id="imgSheetTitle">제4호 이미지로 저장</h2>
+  <h2 id="imgSheetTitle">제5호 이미지로 저장</h2>
   <p class="sheet-sub">지금 보고 있는 호의 1면·2면을 이미지 파일(PNG)로 저장해요.</p>
   <button class="sheet-opt primary" type="button" id="saveSpreadBtn">
     <strong>1·2면 한 장으로 저장</strong>
@@ -540,11 +540,11 @@ button { font: inherit; }
   </button>
   <button class="sheet-opt" type="button" id="saveP1Btn">
     <strong>1면만 저장</strong>
-    <small id="saveP1Sub">issue-04-p1.png</small>
+    <small id="saveP1Sub">issue-05-p1.png</small>
   </button>
   <button class="sheet-opt" type="button" id="saveP2Btn">
     <strong>2면만 저장</strong>
-    <small id="saveP2Sub">issue-04-p2.png</small>
+    <small id="saveP2Sub">issue-05-p2.png</small>
   </button>
   <p class="sheet-note" id="imgSheetNote">저장한 파일은 사진첩이 아니라 ‘다운로드’ 폴더에 들어가요.</p>
   <button class="sheet-cancel" type="button" id="imgSheetClose">닫기</button>
@@ -554,7 +554,7 @@ button { font: inherit; }
   <div class="lightbox-bar">
     <div class="lb-left">
       <button class="lb-nav" type="button" id="lbPrev" aria-label="이전 면" disabled>‹</button>
-      <span class="lb-title" id="lbTitle">제4호 · 1 / 2면</span>
+      <span class="lb-title" id="lbTitle">제5호 · 1 / 2면</span>
     </div>
     <div class="lb-actions">
       <button class="lb-btn lb-reset" type="button" id="lbReset" aria-label="배율 100%로 초기화" hidden>100%</button>
@@ -606,6 +606,14 @@ button { font: inherit; }
       pages: ['images/issue-04-p1.png', 'images/issue-04-p2.png'],
       pdf: 'pdf/issue-04.pdf',
       pdfName: '글이랑아이랑_제4호_261231.pdf'
+    },
+    {
+      id: 5,
+      date: '2027-01-01',
+      title: '새해 첫 해는 어디에서 먼저 뜰까요?',
+      pages: ['images/issue-05-p1.png', 'images/issue-05-p2.png'],
+      pdf: 'pdf/issue-05.pdf',
+      pdfName: '글이랑아이랑_제5호_270101.pdf'
     }
   ];
 
