@@ -23,13 +23,16 @@
  *   GET  ?action=list | getAll  → { ok:true, data:{ posts, comments, status, issues, items } }
  *   GET  ?action=posts | comments | status | issues | items | ping
  *   GET  &callback=함수명  → JSONP 응답 (브라우저 CORS를 피할 때)
- *   POST (JSON 본문)  action: addPost | addComment | setStatus | updateIssue | updatePost | addPostItem
+ *   POST (JSON 본문)  action: addPost | addComment | setStatus | updateIssue | addIssue | updatePost | addPostItem | updateBoardPost | deleteBoardPost
  *        addPost     { author, category, title, body, link, status }
  *        addComment  { postId, author, text }
  *        setStatus   { postId, status }
  *        updateIssue { id, viewerStatus?, viewerDate?, viewerTime?, viewerUrl?, title?, memo? }
  *        updatePost  { id, status?, owner?, date?, time?, url?, caption?, tags?, title?, note? }
+ *        addIssue    { id?, no, date?, title, viewerStatus?, viewerDate?, viewerTime?, viewerUrl?, pdfReady?, downloadUrl?, memo? }  (같은 호차가 있으면 새로 만들지 않아요)
  *        addPostItem { title, type, status?, owner?, issueId?, issueLabel?, sectionId?, date?, time?, url?, caption?, tags?, note?, order? }
+ *        updateBoardPost { id, author?, category?, title?, body?, link?, status? }
+ *        deleteBoardPost { id }   (deletePost 도 같은 동작 — 게시글과 그 댓글을 함께 삭제)
  *
  * 주의: 웹앱은 배포한 사람 계정으로 시트를 읽고 씁니다. 공개 URL을 아는 사람은
  *       누구나 읽을 수 있으니, 꼭 필요하면 아래 WRITE_KEY를 정해 두세요.
@@ -222,8 +225,11 @@ function doPost(e) {
       else if (action === 'addComment') data = addComment_(body);
       else if (action === 'setStatus') data = setPostStatus_(body);
       else if (action === 'updateIssue') data = updateIssue_(body);
+      else if (action === 'addIssue') data = addIssue_(body);
       else if (action === 'updatePost') data = updatePost_(body);
       else if (action === 'addPostItem') data = addPostItem_(body);
+      else if (action === 'updateBoardPost') data = updateBoardPost_(body);
+      else if (action === 'deleteBoardPost' || action === 'deletePost') data = deleteBoardPost_(body);
       else return respond_({ ok: false, error: '지원하지 않는 action 입니다: ' + action });
       return respond_({ ok: true, data: data, time: new Date().toISOString() });
     } finally {
@@ -420,6 +426,59 @@ function setPostStatus_(body) {
   return { id: postId, status: status };
 }
 
+/** 게시판 글 수정: author · category · title · body · link · status */
+function updateBoardPost_(body) {
+  var id = cleanText_(body.id, 60, '게시글 번호', true);
+  var sheet = getSheet_(CONFIG.SHEET_BOARD, CONFIG.BOARD_HEADERS);
+  var headers = CONFIG.BOARD_HEADERS;
+  var rowIndex = findRowIndex_(sheet, id);
+  if (rowIndex < 0) throw new Error('게시글을 찾지 못했어요: ' + id);
+  var row = sheet.getRange(rowIndex, 1, 1, headers.length).getValues()[0];
+  var changed = false;
+
+  function setField(key, value) {
+    var idx = headers.indexOf(key);
+    if (idx < 0) return;
+    row[idx] = value;
+    changed = true;
+  }
+  if ('author' in body) setField('author', pickEnum_(body.author, CONFIG.AUTHORS, '작성자'));
+  if ('category' in body) setField('category', pickEnum_(body.category, CONFIG.CATEGORIES, '분류'));
+  if ('status' in body) setField('status', pickEnum_(body.status, CONFIG.STATUSES, '상태'));
+  if ('title' in body) setField('title', cleanText_(body.title, CONFIG.MAX_TITLE, '제목', true));
+  if ('body' in body) setField('body', cleanText_(body.body, CONFIG.MAX_BODY, '본문', true));
+  if ('link' in body) setField('link', cleanLink_(body.link));
+  if (!changed) throw new Error('바꿀 내용이 없어요.');
+
+  sheet.getRange(rowIndex, 1, 1, headers.length).setNumberFormat('@').setValues([row.map(forSheet_)]);
+  var out = {};
+  headers.forEach(function (h, i) { out[h] = row[i]; });
+  return postOut_({
+    id: id, createdAt: cellText_(out.createdAt), author: cellText_(out.author), category: cellText_(out.category),
+    title: cellText_(out.title), body: cellText_(out.body), link: cellText_(out.link), status: cellText_(out.status)
+  });
+}
+
+/** 게시판 글 삭제 — 그 글에 달린 댓글도 함께 지워요. */
+function deleteBoardPost_(body) {
+  var id = cleanText_(body.id, 60, '게시글 번호', true);
+  var sheet = getSheet_(CONFIG.SHEET_BOARD, CONFIG.BOARD_HEADERS);
+  var rowIndex = findRowIndex_(sheet, id);
+  if (rowIndex < 0) throw new Error('게시글을 찾지 못했어요: ' + id);
+  var removedComments = 0;
+  var cs = getSheet_(CONFIG.SHEET_COMMENTS, CONFIG.COMMENT_HEADERS);
+  var lastRow = cs.getLastRow();
+  if (lastRow >= 2) {
+    // 아래에서부터 지워야 행 번호가 밀리지 않아요.
+    var ids = cs.getRange(2, 1, lastRow - 1, 2).getValues(); // id | postId
+    for (var i = ids.length - 1; i >= 0; i--) {
+      if (cellText_(ids[i][1]).trim() === id) { cs.deleteRow(i + 2); removedComments++; }
+    }
+  }
+  sheet.deleteRow(rowIndex);
+  return { id: id, deleted: true, removedComments: removedComments };
+}
+
 /** 일정표(호차) 한 줄 수정: viewerStatus · viewerDate · viewerTime · viewerUrl · title · memo */
 function updateIssue_(body) {
   var id = cleanText_(body.id, 40, '호차 번호', true);
@@ -462,6 +521,34 @@ function readIssueById_(sheet, id) {
     viewerTime: timeText_(r.viewerTime), viewerUrl: cellText_(r.viewerUrl), pdfReady: parseBool_(r.pdfReady),
     downloadUrl: cellText_(r.downloadUrl), memo: cellText_(r.memo)
   });
+}
+
+/** 일정표(호차) 새 줄 추가 — 다음 호차 대기 항목 자동 등록용.
+ *  같은 id 또는 같은 no 의 호차가 이미 있으면 새로 만들지 않고 기존 값을 그대로 돌려줘요(중복 생성 금지). */
+function addIssue_(body) {
+  var sheet = getSheet_(CONFIG.SHEET_SCHEDULE, CONFIG.ISSUE_HEADERS);
+  var no = Number(body.no) || 0;
+  var id = cellText_(body.id).trim() || (no ? String(no) : '');
+  if (!id && !no) throw new Error('호차 번호를 넣어 주세요.');
+  if (no && (no < 1 || Math.floor(no) !== no)) throw new Error('호차 번호가 올바르지 않아요.');
+  var rows = readRows_(sheet);
+  for (var i = 0; i < rows.length; i++) {
+    var exId = cellText_(rows[i].id).trim();
+    if (exId === id || (no && Number(rows[i].no) === no)) return readIssueById_(sheet, exId);
+  }
+  var title = cleanText_(body.title, CONFIG.MAX_TITLE, '제목', true);
+  var viewerStatus = body.viewerStatus === undefined || body.viewerStatus === '' || body.viewerStatus === null
+    ? 'none' : pickEnum_(body.viewerStatus, CONFIG.VIEWER_STATUSES, '발행 상태');
+  var date = cleanDate_(body.date);
+  var viewerDate = cleanDate_(body.viewerDate);
+  var viewerTime = cleanTime_(body.viewerTime);
+  var viewerUrl = cleanLink_(body.viewerUrl);
+  var pdfReady = /^(true|1)$/i.test(String(body.pdfReady === undefined || body.pdfReady === null ? '' : body.pdfReady));
+  var downloadUrl = cleanLink_(body.downloadUrl);
+  var memo = cleanText_(body.memo, CONFIG.MAX_MEMO, '메모', false);
+  var row = [id, no ? no : '', date, title, viewerStatus, viewerDate, viewerTime, viewerUrl, pdfReady ? 'true' : 'false', downloadUrl, memo];
+  sheet.appendRow(row.map(forSheet_));
+  return readIssueById_(sheet, id);
 }
 
 /** 게시물 한 줄 수정: status · owner · date · time · url · caption · tags · title · note */
