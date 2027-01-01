@@ -1,0 +1,24 @@
+{
+  "brand": "스튜디오 예니",
+  "workflow": "업무분장 v4.0 (2027-01-01)",
+  "updatedAt": "2027-01-01T19:00:00+09:00",
+  "newspaperCount": 5,
+  "instaPosted": 2,
+  "instaReady": 11,
+  "reserveCount": 1,
+  "reserveLabel": "자선냄비",
+  "teams": {
+    "yeni": "총괄",
+    "haru": "편집부",
+    "ruby": "편집부",
+    "hari": "마케팅부",
+    "duri": "마케팅부"
+  },
+  "statuses": {
+    "yeni": "운영 방향·발행 승인",
+    "haru": "주간 기획·콘텐츠 제작",
+    "ruby": "제작 일정·자료 관리",
+    "hari": "웹·릴스·일정 조율",
+    "duri": "시장 조사·성과 분석"
+  }
+}
