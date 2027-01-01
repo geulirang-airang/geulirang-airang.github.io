@@ -6,7 +6,8 @@
 <meta name="theme-color" content="#F6F1E7">
 <title>스튜디오 예니 · 글이랑 아이랑 편집사무소</title>
 <meta name="description" content="스튜디오 예니 — 《글이랑 아이랑》 편집사무소. 예니 대표·하루·루비·하리·두리 다섯 명이 함께 만드는 어린이신문 편집사무소 (업무분장 v4.0)">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23273E5A'/%3E%3Ctext x='32' y='41' font-family='sans-serif' font-size='26' font-weight='800' fill='%23F9F1DF' text-anchor='middle'%3EHQ%3C/text%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/studio-icon.png">
 <style>
 /* ============ base ============ */
 :root{
@@ -57,14 +58,11 @@ a{color:inherit;}
 }
 .brand{display:flex; align-items:center; gap:10px; min-width:0;}
 .hq-badge{
-  position:relative; flex:0 0 auto; width:38px; height:38px; border-radius:12px;
-  display:grid; place-items:center;
-  background:linear-gradient(150deg,#3A5579 0%,#273E5A 62%,#1E3149 100%);
-  color:#FBF3E1; font-weight:900; font-size:13.5px; letter-spacing:.04em;
-  box-shadow:0 6px 12px -6px rgba(39,62,90,.65), inset 0 1px 0 rgba(255,255,255,.25), inset 0 0 0 1px rgba(255,255,255,.08);
+  position:relative; flex:0 0 auto; width:38px; height:38px; border-radius:10px;
+  overflow:hidden; background:#F7F1E5;
+  box-shadow:0 4px 10px -5px rgba(60,45,25,.45);
 }
-.hq-badge::before{content:""; position:absolute; inset:3px; border-radius:9px; border:1px solid rgba(251,243,225,.28); pointer-events:none;}
-.hq-badge::after{content:""; position:absolute; top:-2px; right:-2px; width:9px; height:9px; border-radius:50%; background:#E8A93B; border:2px solid #F6F1E7;}
+.hq-badge img{display:block; width:100%; height:100%; object-fit:cover;}
 .brand-text{min-width:0;}
 .brand-text h1{margin:0; font-size:15.5px; font-weight:800; color:var(--navy); letter-spacing:-.02em; white-space:nowrap;}
 .brand-text p{margin:1px 0 0; font-size:8.5px; font-weight:800; letter-spacing:.02em; color:#A3927A; white-space:nowrap;}
@@ -610,7 +608,7 @@ textarea.inp{resize:vertical; min-height:96px; line-height:1.6;}
 
   <header class="topbar">
     <div class="brand">
-      <div class="hq-badge" aria-hidden="true"><span>HQ</span></div>
+      <div class="hq-badge" aria-hidden="true"><img src="assets/studio-icon.png" alt="" width="38" height="38" draggable="false"></div>
       <div class="brand-text">
         <h1>스튜디오 예니</h1>
         <p>글이랑 아이랑 편집사무소 · 5 STAFF</p>
@@ -748,19 +746,9 @@ textarea.inp{resize:vertical; min-height:96px; line-height:1.6;}
           <span class="a-txt"><span class="a-lab">글이랑아이랑편집실</span><span class="a-sub">구글 드라이브 — 편집사무소 기본 공유 폴더</span></span>
           <span class="a-go" aria-hidden="true">↗</span>
         </a>
-        <a class="archive-card" href="https://drive.google.com/drive/folders/1NS5s4_trK_5BHKibJu0ROfBFOCa3JeYJ" target="_blank" rel="noopener" style="--at:#F8EAE2">
-          <span class="a-ico" aria-hidden="true">📄</span>
-          <span class="a-txt"><span class="a-lab">무료 PDF 폴더</span><span class="a-sub">제1~5호 신문 PDF — 프로필 링크</span></span>
-          <span class="a-go" aria-hidden="true">↗</span>
-        </a>
         <a class="archive-card" href="https://geulirang-airang.github.io/" target="_blank" rel="noopener" style="--at:#E8EEF5">
           <span class="a-ico" aria-hidden="true">📰</span>
           <span class="a-txt"><span class="a-lab">웹 신문 뷰어</span><span class="a-sub">geulirang-airang.github.io — 제1~5호 보기</span></span>
-          <span class="a-go" aria-hidden="true">↗</span>
-        </a>
-        <a class="archive-card" href="https://litt.ly/geulirang_airang" target="_blank" rel="noopener" style="--at:#F7F0DC">
-          <span class="a-ico" aria-hidden="true">🔗</span>
-          <span class="a-txt"><span class="a-lab">리틀리</span><span class="a-sub">litt.ly/geulirang_airang — 프로필 링크 모음</span></span>
           <span class="a-go" aria-hidden="true">↗</span>
         </a>
         <a class="archive-card" href="https://www.instagram.com/read.rang/" target="_blank" rel="noopener" style="--at:#F2E9F5">
