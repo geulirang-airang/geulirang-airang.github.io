@@ -917,7 +917,7 @@ textarea.inp{resize:vertical; min-height:96px; line-height:1.6;}
     <div><div class="eyebrow">GOOGLE SHEETS SYNC</div><h2 id="connectTitle">🔗 구글 시트 연결</h2></div>
     <button type="button" class="sheet-close" data-close aria-label="닫기">✕</button>
   </div>
-  <p class="sheet-desc">Apps Script 웹앱 주소를 넣으면 게시판이 구글 시트와 바로 이어져요. 비워 두면 이 기기의 로컬 저장소에만 저장돼요.</p>
+  <p class="sheet-desc">기본 구글 시트 주소가 미리 들어 있어 처음 열면 바로 연결돼요. 다른 Apps Script 웹앱 주소로 바꿀 수 있고, <b>연결 해제하고 로컬 모드로</b>를 누르면 이 기기의 저장소에만 저장돼요.</p>
   <div class="field">
     <label class="field-label" for="apiUrlInput">웹앱 URL</label>
     <input class="inp" id="apiUrlInput" type="url" inputmode="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec">
@@ -943,6 +943,15 @@ textarea.inp{resize:vertical; min-height:96px; line-height:1.6;}
 
 /* ================= constants ================= */
 var K = { motion:'ehq.motion', apiUrl:'ehq.apiUrl', writeKey:'ehq.writeKey', me:'ehq.me', posts:'ehq.posts.v1', item:'ehq.item.v2.', issue:'ehq.issue.v2.' };
+/* 스튜디오 예니 HQ 기본 구글 시트(Apps Script 웹앱) 주소 — 처음 여는 사람도 설정 없이 바로 연결 */
+var DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbxzWVfnYB_PanSa1ANRr3aoY8cjUt6SCqbJVu45tO3Lm7XxBvJn8ui7jPRbDeVMjRp4UQ/exec';
+function readSavedApiUrl(){
+  try {
+    var saved = localStorage.getItem(K.apiUrl);
+    if (saved !== null) return saved; // '' means the user chose 연결 해제(로컬 모드)
+  } catch(e){}
+  return DEFAULT_API_URL;
+}
 var LINKS = {
   drive: 'https://drive.google.com/drive/folders/1m-w__g6mAhEXkzdyg0fbGYg4pj7vSERO',
   rolesFolder: 'https://drive.google.com/drive/folders/1mFNPXtvQKI5lhc_3erjLoJnXv_tn06Ex',
@@ -1139,7 +1148,7 @@ var state = {
   openItem: null,
   personId: null,
   me: localStorage.getItem(K.me) || '예니 대표님',
-  apiUrl: localStorage.getItem(K.apiUrl) || '',
+  apiUrl: readSavedApiUrl(),
   writeKey: localStorage.getItem(K.writeKey) || '',
   mode: 'local',
   remoteOk: false,
@@ -2284,7 +2293,7 @@ function connResult(kind, msg){
   if (!msg) el.className = 'conn-result';
 }
 function openConnect(){
-  $('#apiUrlInput').value = state.apiUrl || '';
+  $('#apiUrlInput').value = state.apiUrl || DEFAULT_API_URL;
   $('#writeKeyInput').value = state.writeKey || '';
   connResult('', '');
   $('#connClear').hidden = !state.apiUrl;
@@ -2317,10 +2326,10 @@ $('#connSave').addEventListener('click', function(){
 });
 $('#connClear').addEventListener('click', function(){
   state.apiUrl = ''; state.writeKey = ''; state.mode = 'local'; state.remoteOk = false;
-  try { localStorage.removeItem(K.apiUrl); localStorage.removeItem(K.writeKey); } catch(e){}
+  try { localStorage.setItem(K.apiUrl, ''); localStorage.removeItem(K.writeKey); } catch(e){}
   state.posts = loadLocalPosts();
   applySeed(state.seedData || clone(SEED_DATA));
-  $('#apiUrlInput').value = ''; $('#writeKeyInput').value = '';
+  $('#apiUrlInput').value = DEFAULT_API_URL; $('#writeKeyInput').value = '';
   connResult('info', '로컬 모드로 돌아왔어요. 글이 이 기기에만 저장돼요.');
   $('#connClear').hidden = true;
   updateConnUi(); renderBoard(); renderScheduleAll(); renderStats();
