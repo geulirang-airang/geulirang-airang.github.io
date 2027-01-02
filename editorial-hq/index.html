@@ -2721,7 +2721,12 @@ function scheduleRows(){
     }
   }
   if (!introRl) introRl = introRlAny;
-  if (introCw || introRl) {
+  /* 비-정규(추가 콘텐츠) 행: 완료 항목 숨기기 ON + 진행중(ready) 0건 + 완료(posted) 1건 이상이면 행 전체 숨김 (OFF면 다시 노출) */
+  var acctItems = [introCw, introRl].filter(function(v){ return !!v; });
+  var acctOpen = acctItems.filter(function(v){ return v.status === 'ready'; }).length;
+  var acctPosted = acctItems.filter(function(v){ return v.status === 'posted'; }).length;
+  var hideAccountRow = state.hidePosted && acctPosted > 0 && acctOpen === 0;
+  if (acctItems.length && !hideAccountRow) {
     rows.push({
       key: 'account', name: '계정 소개', date: '',
       viewer: { text:'-', cls:'is-none', time:'', href:'' },
