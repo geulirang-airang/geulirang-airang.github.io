@@ -718,9 +718,11 @@ textarea.inp{resize:vertical; min-height:96px; line-height:1.6;}
 .filter-lab{margin:1px 2px 3px; font-size:9.5px; font-weight:900; color:#8E7D64; letter-spacing:.03em;}
 .filter-lab + .filter-row{padding-bottom:6px;}
 .filter-row + .filter-lab{margin-top:4px;}
-.sched-filters .filter-row{flex-wrap:wrap; overflow-x:visible; gap:4px; row-gap:5px;}
-.sched-filters .fchip{padding:5px 8px; font-size:10px; gap:3px;}
-.sched-filters .fchip i{width:6px; height:6px;}
+.sched-filters{margin:0 0 10px;}
+.sched-filters .sched-tools{margin:0 2px 8px;}
+.sched-filters .cat-row{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; overflow-x:visible; padding:1px 1px 2px;}
+.sched-filters .cat-row .fchip{justify-content:center; padding:7px 6px; font-size:11px; gap:4px;}
+.sched-filters .cat-row .fchip i{width:6px; height:6px;}
 
 /* 표 보기 게시물 카드: 단계 배지 · 단계 셀렉트 · 메모 입력 */
 .pl-stage-badge{display:inline-flex; align-items:center; padding:1.5px 7px; border-radius:999px; background:#E8EEF5; color:#2C5A8C; border:1px solid #D2DDEA; font-size:9px; font-weight:900; white-space:nowrap;}
@@ -925,17 +927,22 @@ textarea.inp{resize:vertical; min-height:96px; line-height:1.6;}
 
       <section class="sched-card" aria-label="호차별 발행·업로드 일정표">
         <div class="sched-head"><h3>호차별 발행·업로드 일정</h3><span class="sched-legend">신문 발행 → 카드뉴스 → 릴스</span></div>
-        <div class="done-toggle-row">
-          <button type="button" class="done-toggle" id="hideDoneToggle" role="switch" aria-checked="true" aria-label="완료된 호차 숨기기">
-            <span class="switch" aria-hidden="true"><i></i></span><span class="toggle-lab">완료된 호차 숨기기</span>
-          </button>
-          <span class="done-count" id="hideDoneCount" aria-live="polite">숨김 0호</span>
-        </div>
         <div id="schedTableWrap"></div>
         <p class="sched-note">시간은 웹 뷰어·인스타에 올라간 시각이에요(대기 항목은 예약 시각). ‘신문 발행’ 셀을 누르면 아래 📰 신문 카드가 열려요.</p>
       </section>
 
       <div id="schedSections">
+        <!-- 🔎 카테고리 필터 · 게시 완료 항목 숨기기 -->
+        <div class="sched-filters" id="schedFilters">
+          <div class="done-toggle-row sched-tools">
+            <button type="button" class="done-toggle" id="hidePostedToggle" role="switch" aria-checked="true" aria-label="게시 완료 항목 숨기기">
+              <span class="switch" aria-hidden="true"><i></i></span><span class="toggle-lab">게시 완료 항목 숨기기</span>
+            </button>
+            <span class="done-count" id="hidePostedCount" aria-live="polite">숨김 0건</span>
+          </div>
+          <div class="filter-row cat-row" id="schedCatFilter" role="group" aria-label="카테고리 필터"></div>
+        </div>
+
         <!-- 📰 신문 (호차 발행) -->
         <section class="sec-block" id="newsSection" aria-label="신문 발행">
           <div class="sec-head">
@@ -945,15 +952,6 @@ textarea.inp{resize:vertical; min-height:96px; line-height:1.6;}
           <div id="newsList" class="sched-list"></div>
           <p class="sec-empty" id="newsEmpty" hidden>표시할 신문 호차가 없어요.</p>
         </section>
-
-        <!-- 🖼️ 카드뉴스 · 🎬 릴스 필터 -->
-        <div class="sched-filters" id="instaFilters">
-          <div class="filter-lab">단계 필터 <span class="filter-scope">(카드뉴스 · 릴스)</span></div>
-          <div class="filter-row" id="postStageFilter" role="group" aria-label="단계 필터"></div>
-          <div class="filter-lab">게시 상태</div>
-          <div class="filter-row" id="postStatusFilter" role="group" aria-label="게시 상태 필터"></div>
-        </div>
-        <div class="filter-note" id="schedFilterNote" hidden><span id="schedFilterNoteText"></span><button type="button" id="schedFilterClear">전체 보기</button></div>
 
         <!-- 🖼️ 카드뉴스 -->
         <section class="sec-block" id="cardSection" aria-label="카드뉴스">
@@ -1271,7 +1269,7 @@ textarea.inp{resize:vertical; min-height:96px; line-height:1.6;}
 /* QA-BUILD: 2027-01-01 v4.0 · 스튜디오 예니 · 업무분장 v4.0(편집부/마케팅부 2부서) + 조직도 */
 
 /* ================= constants ================= */
-var K = { motion:'ehq.motion', apiUrl:'ehq.apiUrl', writeKey:'ehq.writeKey', me:'ehq.me', posts:'ehq.posts.v1', item:'ehq.item.v2.', issue:'ehq.issue.v2.', extraIds:'ehq.extraIds.v1', hideDone:'ehq.hideDoneIssues.v1' };
+var K = { motion:'ehq.motion', apiUrl:'ehq.apiUrl', writeKey:'ehq.writeKey', me:'ehq.me', posts:'ehq.posts.v1', item:'ehq.item.v2.', issue:'ehq.issue.v2.', extraIds:'ehq.extraIds.v1', hidePosted:'ehq.hidePostedItems.v1' };
 /* 스튜디오 예니 HQ 기본 구글 시트(Apps Script 웹앱) 주소 — 처음 여는 사람도 설정 없이 바로 연결 */
 var DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbxzWVfnYB_PanSa1ANRr3aoY8cjUt6SCqbJVu45tO3Lm7XxBvJn8ui7jPRbDeVMjRp4UQ/exec';
 function readSavedApiUrl(){
@@ -1539,8 +1537,8 @@ var state = {
   items: [],
   seedData: null,
   filter: { author:'전체', category:'전체', mention:'전체', q:'' },
-  schedFilter: { status:'전체', owner:'전체', stage:'전체' },
-  hideDoneIssues: true,
+  schedCat: 'all',
+  hidePosted: true,
   extraFilter: 'all',
   issueEdit: null,
   extraDraft: null,
@@ -2255,12 +2253,22 @@ function completedIssueIds(){
   state.issues.forEach(function(iss){ if (isIssueComplete(iss)) set[String(iss.id)] = true; });
   return set;
 }
-function hiddenIssueIds(){ return state.hideDoneIssues ? completedIssueIds() : {}; }
-function renderHideDoneToggle(){
-  var btn = $('#hideDoneToggle'), cnt = $('#hideDoneCount');
-  var n = Object.keys(completedIssueIds()).length;
-  if (btn) btn.setAttribute('aria-checked', state.hideDoneIssues ? 'true' : 'false');
-  if (cnt) cnt.textContent = (state.hideDoneIssues ? '숨김 ' : '완료 ') + n + '호';
+/* 게시 완료 항목 숨기기: 발행완료 신문 + 게시완료(완료 호차 포함) 카드뉴스·릴스·예비 항목을 숨겨요 */
+function hiddenIssueIds(){ return state.hidePosted ? completedIssueIds() : {}; }
+function postedDoneCount(){
+  var n = 0;
+  state.issues.forEach(function(iss){ if (iss.viewerStatus === 'published') n++; });
+  state.items.forEach(function(it){
+    if (it.status !== 'posted') return;
+    if (isRegularInstaItem(it) || itemIsReserve(it)) n++;
+  });
+  return n;
+}
+function renderHidePostedToggle(){
+  var btn = $('#hidePostedToggle'), cnt = $('#hidePostedCount');
+  var n = postedDoneCount();
+  if (btn) btn.setAttribute('aria-checked', state.hidePosted ? 'true' : 'false');
+  if (cnt) cnt.textContent = (state.hidePosted ? '숨김 ' : '완료 ') + n + '건';
 }
 function maxIssueNo(){ var m = 0; state.issues.forEach(function(i){ var n = Number(i.no) || 0; if (n > m) m = n; }); return m; }
 function findIssueByNo(no){ for (var i = 0; i < state.issues.length; i++) if (Number(state.issues[i].no) === Number(no)) return state.issues[i]; return null; }
@@ -2319,6 +2327,20 @@ function issueStatusInfo(iss){
 }
 function issueWhenText(iss){
   return fmtShortDT(iss && iss.viewerDate, iss && iss.viewerTime) || fmtMD(iss && iss.date);
+}
+/* 신문 카드 제목 표시 형식: 제{no}호_{M/D}_{title} (date가 비어 있으면 제{no}호_{title}, 시트 원본 title은 그대로 둔다) */
+function formatIssueDisplayTitle(iss){
+  if (!iss) return '';
+  var base = '제' + (iss.no == null ? '' : iss.no) + '호';
+  var md = fmtMD(iss.date);
+  var title = String(iss.title || '').trim();
+  if (title) {
+    var pre = new RegExp('^제\\s*' + String(iss.no == null ? '' : iss.no) + '\\s*호[\\s·:._-]*');
+    var stripped = title.replace(pre, '').trim();
+    if (stripped) title = stripped;
+  }
+  if (!title) return md ? (base + '_' + md) : base;
+  return md ? (base + '_' + md + '_' + title) : (base + '_' + title);
 }
 function viewerCellForIssue(iss){
   var vs = iss.viewerStatus || 'none';
@@ -2422,30 +2444,38 @@ function reserveLabel(it){
 function isRegularInstaItem(it){
   return !!it && itemExtraCategory(it) === '' && !itemIsReserve(it);
 }
-/* 카드뉴스·릴스 섹션 전용 풀 (예비·폐기·추가 콘텐츠 제외, 숨긴 호차 제외) */
+/* 카드뉴스·릴스 섹션 전용 풀 (예비·폐기·추가 콘텐츠 제외, 숨긴 호차·게시 완료 항목 제외) */
 function schedPoolItems(){
   var hide = hiddenIssueIds();
-  return state.items.filter(function(p){ return isRegularInstaItem(p) && !hide[String(p.issueId)]; });
+  return state.items.filter(function(p){
+    if (!isRegularInstaItem(p)) return false;
+    if (hide[String(p.issueId)]) return false;
+    if (state.hidePosted && p.status === 'posted') return false;
+    return true;
+  });
+}
+/* 카테고리 필터: 전체 / 신문 / 카드뉴스 / 릴스 / 예비(예비·폐기) */
+var SCHED_CATS = [ ['all','전체'], ['news','📰 신문'], ['card','🖼️ 카드뉴스'], ['reel','🎬 릴스'], ['reserve','🗂️ 예비'] ];
+function schedCatCounts(){
+  var news = visibleIssueList().length;
+  var card = 0, reel = 0;
+  schedPoolItems().forEach(function(p){ if (kindOfItem(p) === '릴스') reel++; else card++; });
+  var reserve = reserveItems().length;
+  return { all: news + card + reel + reserve, news: news, card: card, reel: reel, reserve: reserve };
 }
 function renderSchedFilters(){
-  var pool = schedPoolItems();
-  var c = { ready:0, posted:0 };
-  pool.forEach(function(p){ if (c[p.status] != null) c[p.status]++; });
-  var sf = state.schedFilter.status;
-  if (['전체','ready','posted'].indexOf(sf) < 0) { sf = '전체'; state.schedFilter.status = '전체'; }
-  var statusChips = [ ['전체', pool.length, '전체'], ['ready', c.ready, '게시대기'], ['posted', c.posted, '게시 완료'] ];
-  $('#postStatusFilter').innerHTML = statusChips.map(function(x){
-    var val = x[0];
-    return '<button type="button" class="fchip" data-status="' + esc(val) + '" aria-pressed="' + (sf === val ? 'true' : 'false') + '">' + esc(x[2]) + ' (' + x[1] + ')</button>';
+  var counts = schedCatCounts();
+  var cur = state.schedCat;
+  if (!SCHED_CATS.some(function(c){ return c[0] === cur; })) { cur = 'all'; state.schedCat = 'all'; }
+  var el = $('#schedCatFilter');
+  if (el) el.innerHTML = SCHED_CATS.map(function(c){
+    return '<button type="button" class="fchip" data-cat="' + c[0] + '" aria-pressed="' + (cur === c[0] ? 'true' : 'false') + '">' + c[1] + ' (' + counts[c[0]] + ')</button>';
   }).join('');
-  var st = state.schedFilter.stage || '전체';
-  var sc = {};
-  pool.forEach(function(p){ var s = itemStage(p); sc[s] = (sc[s] || 0) + 1; });
-  var stageChips = [ ['전체', '전체', pool.length] ].concat(STAGES.map(function(s){ return [ s.id, s.label, sc[s.id] || 0 ]; }));
-  $('#postStageFilter').innerHTML = stageChips.map(function(x){
-    var val = x[0];
-    return '<button type="button" class="fchip" data-stage="' + esc(val) + '" aria-pressed="' + (st === val ? 'true' : 'false') + '">' + esc(x[1]) + ' (' + x[2] + ')</button>';
-  }).join('');
+  var secIds = { news:'newsSection', card:'cardSection', reel:'reelSection', reserve:'reserveSection' };
+  Object.keys(secIds).forEach(function(k){
+    var sec = document.getElementById(secIds[k]);
+    if (sec) sec.hidden = !(cur === 'all' || cur === k);
+  });
 }
 
 /* ---------- 📰 신문 섹션 ---------- */
@@ -2459,7 +2489,11 @@ function issueSortOrder(a, b){
 }
 function visibleIssueList(){
   var hide = hiddenIssueIds();
-  return state.issues.filter(function(iss){ return !hide[String(iss.id)]; }).sort(issueSortOrder);
+  return state.issues.filter(function(iss){
+    if (hide[String(iss.id)]) return false;
+    if (state.hidePosted && iss.viewerStatus === 'published') return false;
+    return true;
+  }).sort(issueSortOrder);
 }
 function issueDriveInfo(url){
   var u = String(url || '').trim();
@@ -2521,7 +2555,7 @@ function newsCardHtml(iss){
     '<button type="button" class="pl-head" data-toggle-issue="' + esc(iss.id) + '" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="news-body-' + esc(iss.id) + '">' +
       '<span class="pl-order news-ico" aria-hidden="true">📰</span>' +
       '<span class="pl-main">' +
-        '<span class="pl-title">' + esc(iss.title || ('제' + iss.no + '호')) + '</span>' +
+        '<span class="pl-title">' + esc(formatIssueDisplayTitle(iss)) + '</span>' +
         '<span class="pl-meta"><span class="pl-type news">신문</span><span class="dotsep">·</span><span class="pl-issue-no">제' + esc(iss.no) + '호</span>' +
           (when ? '<span class="dotsep">·</span><span class="pl-when">' + esc(when) + '</span>' : '') +
           '<span class="pl-stage-badge" data-stage="' + esc(stg) + '">' + esc(stgInfo.label) + '</span></span>' +
@@ -2553,8 +2587,10 @@ function renderNewsSection(){
 }
 function openIssueFromSchedule(id){
   var iss = findIssue(id); if (!iss) return;
-  var hide = hiddenIssueIds();
-  if (hide[String(iss.id)]) { state.hideDoneIssues = false; try { localStorage.setItem(K.hideDone, '0'); } catch(e){} }
+  if (state.hidePosted && (iss.viewerStatus === 'published' || isIssueComplete(iss))) {
+    state.hidePosted = false; try { localStorage.setItem(K.hidePosted, '0'); } catch(e){}
+  }
+  if (state.schedCat !== 'all' && state.schedCat !== 'news') state.schedCat = 'news';
   state.openIssue = String(iss.id);
   renderScheduleAll();
   setTimeout(function(){
@@ -2638,7 +2674,9 @@ function saveIssueDateTime(id){
 
 /* ---------- 🗂️ 예비 · 폐기 콘텐츠 섹션 ---------- */
 function reserveItems(){
-  return state.items.filter(itemIsReserve).sort(function(a, b){
+  return state.items.filter(itemIsReserve).filter(function(it){
+    return !(state.hidePosted && it.status === 'posted');
+  }).sort(function(a, b){
     var oa = a.order == null ? 9999 : Number(a.order), ob = b.order == null ? 9999 : Number(b.order);
     if (oa !== ob) return oa - ob;
     return String(a.id).localeCompare(String(b.id));
@@ -2697,13 +2735,8 @@ function itemSort(a, b){
   return (a.order == null ? 9999 : a.order) - (b.order == null ? 9999 : b.order);
 }
 function filteredItems(kind){
-  var f = state.schedFilter;
   return schedPoolItems().filter(function(p){
-    if (kind && kindOfItem(p) !== kind) return false;
-    if (f.stage && f.stage !== '전체' && itemStage(p) !== f.stage) return false;
-    if (f.status !== '전체' && p.status !== f.status) return false;
-    if (f.owner !== '전체' && itemOwner(p) !== f.owner) return false;
-    return true;
+    return !kind || kindOfItem(p) === kind;
   }).sort(itemSort);
 }
 function fullCaption(p){
@@ -2812,16 +2845,6 @@ function itemBodyHtml(p){
     '</div>' +
   '</div>';
 }
-function renderSchedNote(){
-  var parts = [];
-  if (state.schedFilter.stage && state.schedFilter.stage !== '전체') parts.push('단계 ' + stageInfo(state.schedFilter.stage).label);
-  if (state.schedFilter.status !== '전체') parts.push('상태 ' + ITEM_STATUS[state.schedFilter.status]);
-  var note = $('#schedFilterNote');
-  if (parts.length) {
-    $('#schedFilterNoteText').textContent = parts.join(' · ') + ' — ' + filteredItems().length + '건';
-    note.hidden = false;
-  } else note.hidden = true;
-}
 function instaSectionCount(kind){
   var r = 0, d = 0;
   schedPoolItems().forEach(function(p){
@@ -2841,20 +2864,18 @@ function renderSchedList(){
   if (cardEmpty) cardEmpty.hidden = cards.length > 0;
   var reelEmpty = document.getElementById('reelEmpty');
   if (reelEmpty) reelEmpty.hidden = reels.length > 0;
-  var filtered = (state.schedFilter.stage && state.schedFilter.stage !== '전체') || state.schedFilter.status !== '전체';
-  if (cardEmpty) cardEmpty.textContent = filtered ? '조건에 맞는 카드뉴스가 없어요. 필터를 바꿔 보세요.' : '표시할 카드뉴스가 없어요.';
-  if (reelEmpty) reelEmpty.textContent = filtered ? '조건에 맞는 릴스가 없어요. 필터를 바꿔 보세요.' : '표시할 릴스가 없어요.';
+  if (cardEmpty) cardEmpty.textContent = '표시할 카드뉴스가 없어요.';
+  if (reelEmpty) reelEmpty.textContent = '표시할 릴스가 없어요.';
   var cc = document.getElementById('cardCount'); if (cc) cc.textContent = instaSectionCount('카드뉴스');
   var rc = document.getElementById('reelCount'); if (rc) rc.textContent = instaSectionCount('릴스');
-  renderSchedNote();
 }
 function renderScheduleAll(){
-  renderHideDoneToggle();
-  renderSchedFilters();
+  renderHidePostedToggle();
   renderSchedTable();
   renderNewsSection();
   renderSchedList();
   renderReserveSection();
+  renderSchedFilters();
   renderExtraSection();
   renderStats();
   maybeAutoRegisterNextIssue();
@@ -2986,18 +3007,19 @@ function renderExtraSection(){
 
 function openItemFromSchedule(id){
   var it = findItem(id); if (!it) return;
-  var f = state.schedFilter;
-  var hide = hiddenIssueIds();
-  var hidden = (f.status !== '전체' && it.status !== f.status) || (f.owner !== '전체' && itemOwner(it) !== f.owner) ||
-    (f.stage && f.stage !== '전체' && itemStage(it) !== f.stage) || (hide[String(it.issueId)] && !itemExtraCategory(it));
-  if (hidden) {
-    if (hide[String(it.issueId)] && !itemExtraCategory(it)) { state.hideDoneIssues = false; try { localStorage.setItem(K.hideDone, '0'); } catch(e){} }
-    state.schedFilter = { status:'전체', owner:'전체', stage:'전체' };
+  var isRes = itemIsReserve(it);
+  var isExtra = !isRes && itemExtraCategory(it) !== '';
+  var cat = isRes ? 'reserve' : (isExtra ? 'extra' : (kindOfItem(it) === '릴스' ? 'reel' : 'card'));
+  if (cat !== 'extra') {
+    var hiddenByDone = state.hidePosted && (it.status === 'posted' || (!isRes && isIssueComplete(findIssue(it.issueId))));
+    if (hiddenByDone) { state.hidePosted = false; try { localStorage.setItem(K.hidePosted, '0'); } catch(e){} }
+    if (state.schedCat !== 'all' && state.schedCat !== cat) state.schedCat = cat;
+    if (isRes) state.reserveOpen = true;
   }
   state.openItem = id;
   renderScheduleAll();
   setTimeout(function(){
-    var card = document.getElementById('pl-card-' + id);
+    var card = document.getElementById('pl-card-' + id) || document.querySelector('.ex-card[data-extra-id="' + id + '"]');
     if (card) card.scrollIntoView({ behavior:'smooth', block:'center' });
   }, 80);
 }
@@ -3110,7 +3132,7 @@ function openIssueSheet(id){
   var iss = findIssue(id); if (!iss) return;
   state.issueEdit = { id: iss.id, stage: issueStage(iss), owner: issueOwner(iss) };
   $('#issueSheetTitle').textContent = '📰 제' + iss.no + '호 진행 관리';
-  $('#issueSheetDesc').textContent = (iss.title || '') + ' · ' + (iss.viewerStatus === 'published' ? '웹 뷰어 발행완료' : '발행 전') + ' · 단계를 바꾸면 담당자가 자동으로 배정돼요.';
+  $('#issueSheetDesc').textContent = formatIssueDisplayTitle(iss) + ' · ' + (iss.viewerStatus === 'published' ? '웹 뷰어 발행완료' : '발행 전') + ' · 단계를 바꾸면 담당자가 자동으로 배정돼요.';
   $('#issueMemoInput').value = stripMeta(iss.memo);
   issueSheetError('');
   renderIssueSheetPicks();
@@ -3574,8 +3596,9 @@ function goBoard(filter){
   if (location.hash === '#board') { showView('board'); }
   else { location.hash = '#board'; }
 }
-function goScheduleWith(status, owner){
-  state.schedFilter = { status: status || '전체', owner: owner || '전체', stage:'전체' };
+function goSchedule(cat){
+  state.schedCat = (cat && SCHED_CATS.some(function(c){ return c[0] === cat; })) ? cat : 'all';
+  if (state.schedCat === 'reserve') state.reserveOpen = true;
   var cur = String(location.hash || '');
   if (cur === '#schedule') { showView('schedule'); }
   else location.hash = '#schedule';
@@ -3600,12 +3623,11 @@ $('#zoneChips').addEventListener('click', function(e){
   var t = e.target.closest('[data-person]'); if (!t) return;
   openPerson(t.dataset.person);
 });
-$('#statNewspaper').addEventListener('click', function(){ goScheduleWith('전체', '전체'); });
-$('#statInsta').addEventListener('click', function(){ goScheduleWith('전체', '전체'); });
+$('#statNewspaper').addEventListener('click', function(){ goSchedule('all'); });
+$('#statInsta').addEventListener('click', function(){ goSchedule('all'); });
 $('#statReserve').addEventListener('click', function(){ goScheduleReserve(); });
 function goScheduleReserve(){
-  state.schedFilter = { status:'전체', owner:'전체', stage:'전체' };
-  state.reserveOpen = true;
+  goSchedule('reserve');
   function jump(){ var el = document.getElementById('reserveSection'); if (el) el.scrollIntoView({ behavior:'smooth', block:'start' }); }
   if (String(location.hash || '') === '#schedule') { showView('schedule'); setTimeout(jump, 80); }
   else { location.hash = '#schedule'; setTimeout(jump, 280); }
@@ -3621,19 +3643,12 @@ $('#schedTableWrap').addEventListener('click', function(e){
   var id = g.dataset.gotoItem; if (!id) return;
   openItemFromSchedule(id);
 });
-$('#postStatusFilter').addEventListener('click', function(e){
+$('#schedCatFilter').addEventListener('click', function(e){
   var b = e.target.closest('.fchip'); if (!b) return;
-  state.schedFilter.status = b.dataset.status;
-  renderSchedFilters(); renderSchedList();
-});
-$('#postStageFilter').addEventListener('click', function(e){
-  var b = e.target.closest('.fchip'); if (!b) return;
-  state.schedFilter.stage = b.dataset.stage;
-  renderSchedFilters(); renderSchedList();
-});
-$('#schedFilterClear').addEventListener('click', function(){
-  state.schedFilter = { status:'전체', owner:'전체', stage:'전체' };
-  renderSchedFilters(); renderSchedList();
+  var cat = b.dataset.cat || 'all';
+  state.schedCat = cat;
+  if (cat === 'reserve') state.reserveOpen = true;
+  renderScheduleAll();
 });
 $('#schedSections').addEventListener('click', function(e){
   var ti = e.target.closest('[data-toggle-issue]');
@@ -3694,10 +3709,10 @@ $('#schedSections').addEventListener('change', function(e){
   syncItemEditorFromStage(sel.dataset.editStage);
 });
 
-/* 완료 호차 숨기기 · 추가 콘텐츠 */
-$('#hideDoneToggle').addEventListener('click', function(){
-  state.hideDoneIssues = !state.hideDoneIssues;
-  try { localStorage.setItem(K.hideDone, state.hideDoneIssues ? '1' : '0'); } catch(e){}
+/* 게시 완료 항목 숨기기 · 추가 콘텐츠 */
+$('#hidePostedToggle').addEventListener('click', function(){
+  state.hidePosted = !state.hidePosted;
+  try { localStorage.setItem(K.hidePosted, state.hidePosted ? '1' : '0'); } catch(e){}
   renderScheduleAll();
 });
 $('#reserveToggle').addEventListener('click', function(){
@@ -4206,7 +4221,7 @@ function populateAuthorSelects(){
   renderCommentMentions();
 }
 function init(){
-  try { var hd = localStorage.getItem(K.hideDone); state.hideDoneIssues = hd === null ? true : hd === '1'; } catch(e){ state.hideDoneIssues = true; }
+  try { var hp = localStorage.getItem(K.hidePosted); state.hidePosted = hp === null ? true : hp === '1'; } catch(e){ state.hidePosted = true; }
   state.seedData = clone(SEED_DATA);
   applySeed(state.seedData);
   renderPins(); renderZones(); populateAuthorSelects();
