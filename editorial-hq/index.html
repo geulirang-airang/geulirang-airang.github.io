@@ -978,7 +978,7 @@ button.nu-card:active{transform:scale(.988); background:#FBF5E7;}
           <span class="ico" aria-hidden="true">📸</span>
           <span class="lab">인스타 게시</span>
           <span class="val" id="statInstaVal">2 / 13</span>
-          <span class="sub" id="statInstaSub">게시대기 11건</span>
+          <span class="sub" id="statInstaSub">진행중 11건</span>
           <span class="go" aria-hidden="true">↗</span>
         </button>
         <button type="button" class="stat" id="statReserve" style="--sc:#3F7357; --stint:#E9F1EA">
@@ -1015,7 +1015,7 @@ button.nu-card:active{transform:scale(.988); background:#FBF5E7;}
         <button type="button" class="back-btn" id="scheduleBack" aria-label="HQ 홈으로 돌아가기">←</button>
         <div class="board-title">
           <h2>📅 일정·게시물</h2>
-          <p id="scheduleCount">게시대기 · 게시 완료 · 예비</p>
+          <p id="scheduleCount">진행중 · 완료 · 보류</p>
         </div>
         <button type="button" class="conn-btn" id="openConnectSchedule" aria-label="구글 시트 연결 설정">
           <span class="conn-dot" aria-hidden="true"></span><span class="conn-label">로컬 데모</span>
@@ -1032,11 +1032,11 @@ button.nu-card:active{transform:scale(.988); background:#FBF5E7;}
       </section>
 
       <div id="schedSections">
-        <!-- 🔎 카테고리 필터 · 게시 완료 항목 숨기기 -->
+        <!-- 🔎 카테고리 필터 · 완료 항목 숨기기 -->
         <div class="sched-filters" id="schedFilters">
           <div class="done-toggle-row sched-tools">
-            <button type="button" class="done-toggle" id="hidePostedToggle" role="switch" aria-checked="true" aria-label="게시 완료 항목 숨기기">
-              <span class="switch" aria-hidden="true"><i></i></span><span class="toggle-lab">게시 완료 항목 숨기기</span>
+            <button type="button" class="done-toggle" id="hidePostedToggle" role="switch" aria-checked="true" aria-label="완료 항목 숨기기">
+              <span class="switch" aria-hidden="true"><i></i></span><span class="toggle-lab">완료 항목 숨기기</span>
             </button>
             <span class="done-count" id="hidePostedCount" aria-live="polite">숨김 0건</span>
           </div>
@@ -1432,7 +1432,8 @@ var MENTIONS = ['전직원','예니 대표님','하루','루비','하리','두�
 var COMMENT_MENTIONS = ['예니 대표님','하루','루비','하리','두리','전직원'];
 
 /* 일정·게시물 (구 콘텐츠 보드 이관) */
-var ITEM_STATUS = { ready:'게시대기', posted:'게시 완료', reserve:'예비' };
+/* 화면 표시 라벨만 진행중/완료/보류 — 시트·API 내부 status 값(ready/posted/reserve)은 그대로 */
+var ITEM_STATUS = { ready:'진행중', posted:'완료', reserve:'보류' };
 var ITEM_STATUS_ORDER = ['ready','posted','reserve'];
 var OWNERS = ['미정','하리','두리','하루','루비','예니 대표님'];
 var OWNER_GROUPS = [
@@ -2199,8 +2200,8 @@ function todayRowHtml(r){
 function kstNowHm(){ var p = kstClockParts(new Date()); return p.hour + ':' + p.minute; }
 /* 현재 KST 시각보다 지난 행 판정
    - '상시' 업무는 시간 개념이 없으므로 접지 않고 항상 펼쳐 둠
-   - 게시 전 콘텐츠(게시대기·발행대기·제작중)는 시각이 지나도 놓치지 않도록 접지 않음
-   - 시간이 지난 정기 루틴과 게시 완료(발행완료) 콘텐츠만 '지난 일정'으로 접음 */
+   - 게시 전 콘텐츠(진행중·발행대기·제작중)는 시각이 지나도 놓치지 않도록 접지 않음
+   - 시간이 지난 정기 루틴과 완료(발행완료) 콘텐츠만 '지난 일정'으로 접음 */
 function todayIsPastRow(r, nowHm){
   if (!r || r.always) return false;
   if (r.type === 'content' && !r.done) return false;
@@ -2271,11 +2272,11 @@ function renderStats(){
   var firstReserve = null;
   for (var i = 0; i < state.items.length; i++) { if (state.items[i].status === 'reserve') { firstReserve = state.items[i]; break; } }
   $('#statInstaVal').textContent = c.posted + ' / ' + (c.posted + c.ready);
-  $('#statInstaSub').textContent = '게시대기 ' + c.ready + '건';
+  $('#statInstaSub').textContent = '진행중 ' + c.ready + '건';
   $('#statReserveVal').textContent = c.reserve + '건';
   $('#statReserveSub').textContent = c.reserve ? shortItemName(firstReserve) : '보관 중';
   var sc = $('#scheduleCount');
-  if (sc) sc.textContent = '게시대기 ' + c.ready + ' · 게시 완료 ' + c.posted + ' · 예비 ' + c.reserve;
+  if (sc) sc.textContent = '진행중 ' + c.ready + ' · 완료 ' + c.posted + ' · 보류 ' + c.reserve;
   renderTodayTimeline();
 }
 function applyStatus(){
@@ -2585,7 +2586,7 @@ function completedIssueIds(){
   state.issues.forEach(function(iss){ if (isIssueComplete(iss)) set[String(iss.id)] = true; });
   return set;
 }
-/* 게시 완료 항목 숨기기: 발행완료 신문 + 게시완료(완료 호차 포함) 카드뉴스·릴스·예비 항목을 숨겨요 */
+/* 완료 항목 숨기기: 발행완료 신문 + 게시완료(완료 호차 포함) 카드뉴스·릴스·보류 항목을 숨겨요 */
 function hiddenIssueIds(){ return state.hidePosted ? completedIssueIds() : {}; }
 function postedDoneCount(){
   var n = 0;
@@ -2776,7 +2777,7 @@ function reserveLabel(it){
 function isRegularInstaItem(it){
   return !!it && itemExtraCategory(it) === '' && !itemIsReserve(it);
 }
-/* 카드뉴스·릴스 섹션 전용 풀 (예비·폐기·추가 콘텐츠 제외, 숨긴 호차·게시 완료 항목 제외) */
+/* 카드뉴스·릴스 섹션 전용 풀 (예비·폐기·추가 콘텐츠 제외, 숨긴 호차·완료 항목 제외) */
 function schedPoolItems(){
   var hide = hiddenIssueIds();
   return state.items.filter(function(p){
@@ -3044,7 +3045,7 @@ function itemSortTime(it){
   return slotSortTime(itemSlot(it));
 }
 function itemHasSchedDate(it){ return !!(it && it.date && it.status === 'ready'); }
-/* 기본 정렬: 예약 날짜·시간 오름차순(게시대기) → 날짜 없는 예비/완료는 맨 아래 */
+/* 기본 정렬: 예약 날짜·시간 오름차순(진행중) → 날짜 없는 보류/완료는 맨 아래 */
 function itemSort(a, b){
   var rank = { ready:0, posted:1, reserve:2 };
   var ad = itemHasSchedDate(a), bd = itemHasSchedDate(b);
@@ -3185,7 +3186,7 @@ function instaSectionCount(kind){
     if (kindOfItem(p) !== kind) return;
     if (p.status === 'posted') d++; else if (p.status === 'ready') r++;
   });
-  return '게시대기 ' + r + ' · 완료 ' + d;
+  return '진행중 ' + r + ' · 완료 ' + d;
 }
 function renderSchedList(){
   var cards = filteredItems('카드뉴스');
@@ -3217,7 +3218,7 @@ function nextUpDayBadge(dateStr){
   if (diff > 1) return { text:'D-' + diff, cls:'is-soon' };
   return { text:'예정 지남', cls:'is-over' };
 }
-/* 예정된 다음 할 일 후보: 발행대기 신문(viewerDate 있음) + 게시대기(ready) 카드뉴스·릴스·추가 콘텐츠(date 있음, 예비/폐기/보류/보관 제외) */
+/* 예정된 다음 할 일 후보: 발행대기 신문(viewerDate 있음) + 진행중(ready) 카드뉴스·릴스·추가 콘텐츠(date 있음, 예비/폐기/보관 제외) */
 function nextUpCandidates(){
   var list = [];
   state.issues.forEach(function(iss){
@@ -4094,7 +4095,7 @@ $('#schedSections').addEventListener('change', function(e){
   syncItemEditorFromStage(sel.dataset.editStage);
 });
 
-/* 게시 완료 항목 숨기기 · 추가 콘텐츠 */
+/* 완료 항목 숨기기 · 추가 콘텐츠 */
 $('#hidePostedToggle').addEventListener('click', function(){
   state.hidePosted = !state.hidePosted;
   try { localStorage.setItem(K.hidePosted, state.hidePosted ? '1' : '0'); } catch(e){}
