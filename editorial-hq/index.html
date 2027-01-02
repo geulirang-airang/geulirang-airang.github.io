@@ -907,6 +907,22 @@ button.nu-card:active{transform:scale(.988); background:#FBF5E7;}
 .tl-note{font-size:9.5px; font-weight:700; color:#9C8B73; line-height:1.45;}
 .today-note{margin:8px 2px 0; font-size:9px; font-weight:700; color:#A0907A; line-height:1.5;}
 .today-empty{margin:2px 0 0; padding:14px 10px; border:1px dashed #E2D5BD; border-radius:14px; text-align:center; font-size:11px; font-weight:700; color:#A0907A; background:#FFFCF5; list-style:none;}
+/* 지난 일정 접어두기 (현재 KST 시각 기준 지나간 행은 기본 접힘) */
+.today-past{margin:0 0 7px;}
+.today-past-toggle{display:flex; align-items:center; gap:6px; width:100%; min-height:38px; padding:8px 12px; border-radius:13px; border:1px dashed #D9C7A6; background:#FBF4E4; color:#7A5A22; font:inherit; font-size:11px; font-weight:900; letter-spacing:-.02em; text-align:left; cursor:pointer;}
+.today-past-toggle:active{background:#F5EAD2;}
+.today-past-arrow{display:inline-block; width:11px; flex:0 0 auto; font-size:11px; line-height:1; color:#A7834A; text-align:center;}
+.today-past-label{white-space:nowrap;}
+.today-past-count{margin-left:auto; display:inline-flex; align-items:center; padding:2px 8px; border-radius:999px; background:#F1E2C4; border:1px solid #E4D0A8; color:#7A5A22; font-size:9.5px; font-weight:900; font-variant-numeric:tabular-nums; white-space:nowrap;}
+.today-past-list{margin-top:6px;}
+.today-past-list:not([hidden]){animation:tlPastIn .2s ease-out;}
+@keyframes tlPastIn{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+.motion-off .today-past-list:not([hidden]){animation:none;}
+.today-past-list .tl-card{opacity:.82;}
+.today-past-list .tl-time{color:#8C7B64;}
+@media (prefers-reduced-motion:reduce){
+  .today-past-list:not([hidden]){animation:none;}
+}
 @media (max-width:360px){
   .tl-btn, .tl-item{grid-template-columns:54px 16px minmax(0,1fr);}
   .tl-time{font-size:10px; padding-right:6px;}
@@ -978,6 +994,14 @@ button.nu-card:active{transform:scale(.988); background:#FBF5E7;}
         <div class="today-head">
           <h3><span aria-hidden="true">📅</span> 오늘의 일정</h3>
           <span class="today-date" id="todayDate"></span>
+        </div>
+        <div class="today-past" id="todayPastWrap" hidden>
+          <button type="button" class="today-past-toggle" id="todayPastToggle" aria-expanded="false" aria-controls="todayPastList">
+            <span class="today-past-arrow" id="todayPastArrow" aria-hidden="true">▸</span>
+            <span class="today-past-label">지난 일정</span>
+            <span class="today-past-count" id="todayPastCount">0건</span>
+          </button>
+          <ol class="today-tl today-past-list" id="todayPastList" hidden></ol>
         </div>
         <ol class="today-tl" id="todayTimeline"></ol>
         <p class="today-note">콘텐츠는 실시간 시트 기준 · 회의/업무는 주간 정기 리듬</p>
@@ -1617,6 +1641,7 @@ var state = {
   openItem: null,
   openIssue: null,
   reserveOpen: false,
+  todayPastOpen: false,
   editingPostId: null,
   autoNextBusy: false,
   personId: null,
@@ -1659,9 +1684,15 @@ function applyMotion(on){
 })();
 
 /* ================= KST clock ================= */
+var todayClockHm = '';
 function tickClock(){
   var p = kstClockParts(new Date());
   $('#kstClock').textContent = p.hour + ':' + p.minute + ':' + p.second + ' KST';
+  var hm = p.hour + ':' + p.minute;
+  if (hm !== todayClockHm) {
+    todayClockHm = hm;
+    if (todayRendered && typeof todayRowsNeedRender === 'function' && todayRowsNeedRender(hm)) renderTodayTimeline();
+  }
 }
 tickClock(); setInterval(tickClock, 1000);
 
@@ -2106,7 +2137,7 @@ function todayScheduleEntries(){
     var info = issueStatusInfo(iss);
     rows.push({
       type:'content', kind:'issue', id:String(iss.id), timeLabel:(ft || '시간 미정'), isSlot:false,
-      sortKey:(ft || '23:59'), order:0, dot:'is-content',
+      sortKey:(ft || '23:59'), order:0, dot:'is-content', done:(info.cls === 'is-done'), always:false,
       badge:'콘텐츠', badgeCls:'is-content',
       typeLabel:'신문', typeCls:'is-news', statusLabel:info.label, statusCls:info.cls,
       title:formatIssueDisplayTitle(iss), owners:[issueOwner(iss)], note:''
@@ -2120,7 +2151,7 @@ function todayScheduleEntries(){
     var stCls = it.status === 'posted' ? 'is-done' : it.status === 'ready' ? 'is-wait' : 'is-none';
     rows.push({
       type:'content', kind:'item', id:String(it.id), timeLabel:(ft || slot || '시간 미정'), isSlot:(!ft && !!slot),
-      sortKey:(itemSortTime(it) || '23:59'), order:(it.order == null ? 9999 : Number(it.order)), dot:'is-content',
+      sortKey:(itemSortTime(it) || '23:59'), order:(it.order == null ? 9999 : Number(it.order)), dot:'is-content', done:(it.status === 'posted'), always:false,
       badge:'콘텐츠', badgeCls:'is-content',
       typeLabel:kind, typeCls:(kind === '릴스' ? 'is-reel' : 'is-card'), statusLabel:(ITEM_STATUS[it.status] || it.status), statusCls:stCls,
       title:String(it.title || ''), owners:[itemOwner(it)], note:''
@@ -2130,7 +2161,7 @@ function todayScheduleEntries(){
     if (r.days.indexOf(wd) < 0) return;
     rows.push({
       type:'routine', kind:'', id:'', timeLabel:r.time, isSlot:(!fmtTime(r.time)),
-      sortKey:routineSortKey(r.time), order:i, dot:routineKindClass(r.kind),
+      sortKey:routineSortKey(r.time), order:i, dot:routineKindClass(r.kind), always:(String(r.time || '').indexOf('상시') >= 0), done:false,
       badge:'정기 루틴', badgeCls:'is-routine',
       kindLabel:r.kind, kindCls:routineKindClass(r.kind),
       title:r.title, owners:(r.owners ? r.owners.slice() : (r.owner ? [r.owner] : [])), note:(r.note || '')
@@ -2165,6 +2196,41 @@ function todayRowHtml(r){
   }
   return '<li class="tl-row is-routine"><div class="tl-item">' + inner + '</div></li>';
 }
+function kstNowHm(){ var p = kstClockParts(new Date()); return p.hour + ':' + p.minute; }
+/* 현재 KST 시각보다 지난 행 판정
+   - '상시' 업무는 시간 개념이 없으므로 접지 않고 항상 펼쳐 둠
+   - 게시 전 콘텐츠(게시대기·발행대기·제작중)는 시각이 지나도 놓치지 않도록 접지 않음
+   - 시간이 지난 정기 루틴과 게시 완료(발행완료) 콘텐츠만 '지난 일정'으로 접음 */
+function todayIsPastRow(r, nowHm){
+  if (!r || r.always) return false;
+  if (r.type === 'content' && !r.done) return false;
+  return String(r.sortKey || '23:59') < nowHm;
+}
+function todaySplitRows(rows, nowHm){
+  var past = [], rest = [];
+  (rows || []).forEach(function(r){ (todayIsPastRow(r, nowHm) ? past : rest).push(r); });
+  return { past: past, rest: rest };
+}
+function todayRowSig(r){
+  return [r.type, r.kind, r.id, r.sortKey, r.timeLabel, r.title, (r.statusLabel || ''), (r.always ? 'A' : ''), (r.done ? 'D' : '')].join('|');
+}
+function todaySplitSig(split){
+  return JSON.stringify([split.past.map(todayRowSig), split.rest.map(todayRowSig)]);
+}
+var todayRendered = false, todayRenderSig = '';
+function todayRowsNeedRender(nowHm){
+  return todaySplitSig(todaySplitRows(todayScheduleEntries(), nowHm)) !== todayRenderSig;
+}
+function applyTodayPastToggle(){
+  var btn = document.getElementById('todayPastToggle');
+  var list = document.getElementById('todayPastList');
+  var arrow = document.getElementById('todayPastArrow');
+  if (!btn || !list) return;
+  var open = !!state.todayPastOpen;
+  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  list.hidden = !open;
+  if (arrow) arrow.textContent = open ? '▾' : '▸';
+}
 function renderTodayTimeline(){
   var listEl = document.getElementById('todayTimeline');
   if (!listEl) return;
@@ -2173,9 +2239,29 @@ function renderTodayTimeline(){
   var wd = todayKstDow();
   if (dateEl) dateEl.textContent = Number(p.month) + '월 ' + Number(p.day) + '일 (' + WD_KO[wd] + ')';
   var rows = todayScheduleEntries();
-  listEl.innerHTML = rows.length
-    ? rows.map(todayRowHtml).join('')
-    : '<li class="today-empty">오늘 예정된 일정이 없어요.</li>';
+  var nowHm = kstNowHm();
+  var split = todaySplitRows(rows, nowHm);
+  var wrapEl = document.getElementById('todayPastWrap');
+  var pastListEl = document.getElementById('todayPastList');
+  var countEl = document.getElementById('todayPastCount');
+  if (wrapEl && pastListEl) {
+    if (split.past.length) {
+      wrapEl.hidden = false;
+      pastListEl.innerHTML = split.past.map(todayRowHtml).join('');
+      if (countEl) countEl.textContent = split.past.length + '건';
+    } else {
+      wrapEl.hidden = true;
+      pastListEl.innerHTML = '';
+      state.todayPastOpen = false;
+      if (countEl) countEl.textContent = '0건';
+    }
+    applyTodayPastToggle();
+  }
+  listEl.innerHTML = split.rest.length
+    ? split.rest.map(todayRowHtml).join('')
+    : '<li class="today-empty">' + (split.past.length ? '지금 이후로 예정된 일정이 없어요.' : '오늘 예정된 일정이 없어요.') + '</li>';
+  todayRenderSig = todaySplitSig(split);
+  todayRendered = true;
 }
 function renderStats(){
   var pub = state.issues.filter(function(i){ return i.viewerStatus === 'published'; }).length;
@@ -3931,6 +4017,14 @@ $('#nextUpBanner').addEventListener('click', function(e){
   openScheduleTarget(b.dataset.nextupKind, b.dataset.nextupId);
 });
 $('#todayTimeline').addEventListener('click', function(e){
+  var b = e.target.closest('[data-tl-kind]'); if (!b) return;
+  openScheduleTarget(b.dataset.tlKind, b.dataset.tlId);
+});
+$('#todayPastToggle').addEventListener('click', function(){
+  state.todayPastOpen = !state.todayPastOpen;
+  applyTodayPastToggle();
+});
+$('#todayPastList').addEventListener('click', function(e){
   var b = e.target.closest('[data-tl-kind]'); if (!b) return;
   openScheduleTarget(b.dataset.tlKind, b.dataset.tlId);
 });
