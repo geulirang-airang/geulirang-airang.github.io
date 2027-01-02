@@ -137,6 +137,9 @@ a{color:inherit;}
   font:inherit; color:inherit;
   --flip:1;
 }
+/* 2.5D 깊이 정렬 — 발(핀 하단 중앙)이 책상 윗면 영역 안이면 기본 z 10으로 책상 앞면(.room-fg, z 20) 뒤에 가리고,
+   발이 책상 윗면 밖(옆·앞·통로·복도)으로 나오면 is-front로 z 25(책상 앞면 위, 이름표 레이어 z 30·담당자 시트 z 70 아래) */
+.pin.is-front{ z-index:25; }
 .pin.is-up, .pin.is-std{ height:var(--hu, 20.31%); }
 .pin .sprite{
   position:absolute; left:50%; bottom:0; height:100%; width:auto; max-width:none;
@@ -1671,10 +1674,27 @@ var WANDER = (function(){
     var want = spritePath(id, stand);
     if (img.getAttribute('src') !== want) img.setAttribute('src', want);
   }
+  /* 책상 윗면(가림) 영역 — hq-room-v3-fg.png 알파 채널을 픽셀 실측한 1024 좌표계 경계(x1..x2, y1..y2)
+     발이 이 안에 있으면 책상 뒤(z 10), 밖으로 나오면 책상 위(.is-front, z 25) */
+  var DESK = {
+    yeni:{ x1:218, x2:401, y1:243, y2:349 },
+    haru:{ x1:743, x2:923, y1:246, y2:342 },
+    ruby:{ x1:103, x2:277, y1:764, y2:868 },
+    hari:{ x1:426, x2:598, y1:764, y2:868 },
+    duri:{ x1:750, x2:922, y1:764, y2:868 }
+  };
+  function overDesk(x, y){
+    for (var k in DESK){ var d = DESK[k]; if (x >= d.x1 && x <= d.x2 && y >= d.y1 && y <= d.y2) return true; }
+    return false;
+  }
   function syncTag(w){
-    if (!w || !w.tag || !canvas) return;
+    if (!w || !w.pin || !canvas) return;
     var pr = w.pin.getBoundingClientRect(), cr = canvas.getBoundingClientRect();
     if (!cr.width) return;
+    var fx = (pr.left + pr.width / 2 - cr.left) / cr.width * SIZE;   /* 발밑 가운데 = 핀 하단 중앙 */
+    var fy = (pr.bottom - cr.top) / cr.height * SIZE;
+    w.pin.classList.toggle('is-front', !overDesk(fx, fy));
+    if (!w.tag) return;
     w.tag.style.left = ((pr.left + pr.width / 2 - cr.left) / cr.width * 100).toFixed(2) + '%';
     w.tag.style.top = ((pr.bottom - cr.top) / cr.height * 100).toFixed(2) + '%';
   }
