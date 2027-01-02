@@ -180,6 +180,13 @@ a{color:inherit;}
   transform:translateX(-50%) rotate(45deg); border-bottom-right-radius:2px;
 }
 .pin.is-up .say.on{ opacity:1; transform:translateX(-50%) translateY(0) scale(1); }
+/* 화면 가장자리에 앉은 하루·루비·두리는 말풍선을 방 안쪽으로 정렬해 잘리지 않게 */
+.pin[data-id="haru"] .say, .pin[data-id="duri"] .say{ left:auto; right:-10px; transform-origin:90% 100%; transform:translateY(4px) scale(.78); }
+.pin[data-id="haru"].is-up .say.on, .pin[data-id="duri"].is-up .say.on{ transform:translateY(0) scale(1); }
+.pin[data-id="haru"] .say::after, .pin[data-id="duri"] .say::after{ left:auto; right:16px; transform:rotate(45deg); }
+.pin[data-id="ruby"] .say{ left:-10px; transform-origin:10% 100%; transform:translateY(4px) scale(.78); }
+.pin[data-id="ruby"].is-up .say.on{ transform:translateY(0) scale(1); }
+.pin[data-id="ruby"] .say::after{ left:16px; transform:rotate(45deg); }
 .pin:active .sprite{ filter:drop-shadow(0 1px 1px rgba(70,45,20,.22)) brightness(.97); }
 
 /* zone chips */
@@ -816,8 +823,8 @@ textarea.inp{resize:vertical; min-height:96px; line-height:1.6;}
         </div>
         <div class="room-stage" id="roomStage">
           <div class="room-canvas" id="roomCanvas">
-            <img class="room-img" src="assets/hq-room-v2.png" alt="스튜디오 예니 탑다운 오픈 오피스 — 좌상단 대표실(예니 대표), 우상단 편집부 테이블(하루·루비), 좌하단 마케팅부 노트북 테이블(하리·두리), 우하단 라운지·카페" width="1024" height="1024" draggable="false">
-            <img class="room-fg" src="assets/hq-room-v2-fg.png" alt="" width="1024" height="1024" draggable="false" aria-hidden="true">
+            <img class="room-img" src="assets/hq-room-v3.png" alt="스튜디오 예니 탑다운 오피스 v3 — 5구역 1인 1책상: 좌상단 대표실(예니 대표·탕비실 겸 회의실), 우상단 편집부 독립 공간(하루), 좌하단 루비·중앙 하리·우하단 두리 개인 공간, 가운데 가로 복도" width="1024" height="1024" draggable="false">
+            <img class="room-fg" src="assets/hq-room-v3-fg.png" alt="" width="1024" height="1024" draggable="false" aria-hidden="true">
             <div class="room-tags" id="roomTags" aria-hidden="true"></div>
           </div>
         </div>
@@ -935,12 +942,12 @@ textarea.inp{resize:vertical; min-height:96px; line-height:1.6;}
         <h3>편집사무소 조직도</h3>
         <button type="button" class="archive-card" id="archiveOrg" aria-expanded="true" aria-controls="orgPanel" style="--at:#E9F1EA">
           <span class="a-ico" aria-hidden="true">🪪</span>
-          <span class="a-txt"><span class="a-lab">편집사무소 조직도</span><span class="a-sub">예니 대표 · 편집부(하루·루비) · 마케팅부(하리·두리)</span></span>
+          <span class="a-txt"><span class="a-lab">편집사무소 조직도</span><span class="a-sub">예니 대표이사 · 편집부(하루·루비) · 마케팅부(하리·두리)</span></span>
           <span class="a-go" aria-hidden="true">▾</span>
         </button>
         <div class="org-panel" id="orgPanel">
           <a href="assets/org-chart.jpg" target="_blank" rel="noopener" aria-label="편집사무소 조직도 원본 이미지 새 창에서 열기">
-            <img src="assets/org-chart.jpg" alt="글이랑 아이랑 편집사무소 조직도 — 예니 대표(운영 방향·발행 승인·독자 소통), 편집부 하루·루비, 마케팅부 하리·두리" width="2048" height="1152" draggable="false">
+            <img src="assets/org-chart.jpg" alt="글이랑 아이랑 편집사무소 조직도 — 예니 대표이사 겸 발행인(운영 방향·발행 승인·독자 소통), 편집부 하루(콘텐츠 기획·제작 매니저)·루비(편집 품질관리 매니저), 마케팅부 하리(디지털 개발 매니저)·두리(브랜드 커뮤니케이션 매니저)" width="2048" height="1209" draggable="false">
           </a>
           <p class="org-cap">🪪 조직도 이미지를 누르면 원본 크기로 새 창에서 열려요</p>
         </div>
@@ -1225,25 +1232,25 @@ var TEAM_ORDER = ['총괄','편집부','마케팅부'];
 var AVATAR_ZOOM = '118.8%';
 var PEOPLE = {
   yeni:{ id:'yeni', name:'예니 대표', author:'예니 대표님', img:'avatar-yeni.png', zoom:AVATAR_ZOOM, color:'#273E5A', team:'총괄',
-    x:'25.78%', y:'38.28%', hs:'17.38%', hu:'20.31%', delay:'0s', dur:'4.8s', zone:'대표실', floor:'좌상단 창가 책상', title:'대표 · 총괄',
+    x:'30.76%', y:'26.27%', hs:'11%', hu:'12.9%', delay:'0s', dur:'4.8s', zone:'대표실', floor:'대표실 · 좌상단 창가 책상', title:'대표이사 겸 발행인',
     reply:'네! 검토할 거 올려 주세요',
     short:['운영 방향 · 발행 승인 · 독자 소통','평일 낮 게시·짧은 댓글, 밤 9시 집중 검토'] },
   haru:{ id:'haru', name:'하루', author:'하루', img:'avatar-haru.png', zoom:AVATAR_ZOOM, color:'#B5552F', team:'편집부',
-    x:'63.28%', y:'33.01%', hs:'17.38%', hu:'20.31%', delay:'-1.2s', dur:'5.1s', zone:'편집부', floor:'우상단 편집 테이블', title:'편집부 · 콘텐츠 기획·제작',
+    x:'80.66%', y:'26.56%', hs:'11%', hu:'12.9%', delay:'-1.2s', dur:'5.1s', zone:'편집부', floor:'편집부 · 우상단 독립 공간', title:'편집부 · 콘텐츠 기획·제작 매니저',
     reply:'네, 대표님! 기사 작업 중이에요',
-    short:['콘텐츠 기획 · 이미지/삽화','신문 A4 2쪽 · 카드뉴스 7장 제작'] },
+    short:['기사 취재와 주간 기획안 작성 · 이미지 시안과 삽화 제작','신문·놀이판·카드뉴스 제작'] },
   ruby:{ id:'ruby', name:'루비', author:'루비', img:'avatar-ruby.png', zoom:AVATAR_ZOOM, color:'#9A4F6E', team:'편집부',
-    x:'74.02%', y:'33.01%', hs:'17.38%', hu:'20.31%', delay:'-2.4s', dur:'4.4s', zone:'편집부', floor:'우상단 편집 테이블', title:'편집부 · 콘텐츠 기획·품질관리',
+    x:'19.53%', y:'77.15%', hs:'11%', hu:'12.9%', delay:'-2.4s', dur:'4.4s', zone:'편집부', floor:'편집부 · 좌하단 개인 공간', title:'편집부 · 편집 품질관리 매니저',
     reply:'기획이랑 검수 꼼꼼히 볼게요!',
-    short:['콘텐츠 기획 · 예비콘텐츠 주 2회 · 편집회의 운영','놀이판 검수 · 사실/출처 확인 · 주간 품질 분석'] },
+    short:['놀이판 난이도·문항 검수 · 속담·영어 표현 중복 확인','기획안 취합과 제작 일정 관리'] },
   hari:{ id:'hari', name:'하리', author:'하리', img:'avatar-hari.png', zoom:AVATAR_ZOOM, color:'#3F7357', team:'마케팅부',
-    x:'19.34%', y:'66.60%', hs:'17.38%', hu:'20.31%', delay:'-0.6s', dur:'4.9s', zone:'마케팅부', floor:'좌하단 노트북 테이블', title:'마케팅부 · 웹·릴스·일정 조율',
+    x:'50.20%', y:'77.15%', hs:'11%', hu:'12.9%', delay:'-0.6s', dur:'4.9s', zone:'마케팅부', floor:'마케팅부 · 중앙 하단 개인 공간', title:'마케팅부 · 디지털 개발 매니저',
     reply:'웹이랑 릴스 바로 챙길게요!',
-    short:['사무소 웹·드라이브 연동 · 릴스 제작 · 웹 신문 발행','대표님 가용 시간에 맞춘 SNS 일정 조율'] },
+    short:['사무소 웹·드라이브 연동 관리 · 릴스 제작과 웹 신문 발행','대표 일정에 맞춘 SNS 일정 조율'] },
   duri:{ id:'duri', name:'두리', author:'두리', img:'avatar-duri.png', zoom:AVATAR_ZOOM, color:'#B07A22', team:'마케팅부',
-    x:'32.91%', y:'66.60%', hs:'17.38%', hu:'20.31%', delay:'-3.1s', dur:'4.5s', zone:'마케팅부', floor:'좌하단 노트북 테이블', title:'마케팅부 · 시장 조사·독자 발굴',
+    x:'80.86%', y:'77.15%', hs:'11%', hu:'12.9%', delay:'-3.1s', dur:'4.5s', zone:'마케팅부', floor:'마케팅부 · 우하단 개인 공간', title:'마케팅부 · 브랜드 커뮤니케이션 매니저',
     reply:'반응이랑 다음 소재 보고 있어요!',
-    short:['인스타·스레드 시장 조사 · 독자/협업 발굴','캡션·답변 초안 · 품질·성과 분석'] }
+    short:['인스타그램·스레드 시장 조사 · 잠재 독자와 협업 기회 발굴','독자 반응과 콘텐츠 품질 분석'] }
 };
 var ZONES = [
   { id:'yeni', label:'대표실 · 예니' },
@@ -1525,29 +1532,36 @@ var WANDER = (function(){
   var SIZE = 1024, SPEED = 145, MIN_DUR = .26, MAX_OUT = 2;
   var PAUSE_MIN = 1700, PAUSE_MAX = 3600, TICK_MIN = 6000, TICK_MAX = 12000;
 
-  /* 제자리 — 스프라이트 발밑 가운데 (1024 기준) */
-  var SEAT = { yeni:[264,392], haru:[648,338], ruby:[758,338], hari:[198,682], duri:[337,682] };
+  /* 제자리 — 스프라이트 발밑 가운데 (1024 기준) · v3 5구역 책상 의자에 맞춤 */
+  var SEAT = { yeni:[315,269], haru:[826,272], ruby:[200,790], hari:[514,790], duri:[828,790] };
 
-  /* 가운데 십자 통로와 구역 목적지 */
+  /* v3 그래프 — 가운데 가로 복도(ent~c_water)와 각 방의 열린 출입문만 통과 */
   var WP = {
-    top:[508,352], mid:[508,548], low:[508,770], bot:[508,905],
-    left:[150,548], right:[852,525], shelf:[232,520], mkt:[455,690],
-    tea:[566,660], bar:[700,704], sofa:[790,738]
+    ent:[172,548], c_ruby:[246,548], c_exec:[298,548], c_hari:[512,548], c_haru:[773,548], c_water:[850,548],
+    exec_door:[298,452], exec_room:[298,395], pantry:[480,400],
+    haru_door:[769,452], haru_room:[769,398],
+    ruby_door:[246,648], ruby_room:[246,700],
+    hari_door:[512,648], hari_room:[512,700],
+    duri_door:[778,648], duri_room:[778,700]
   };
   var EDGES = [
-    ['top','mid'],['mid','low'],['low','bot'],['mid','left'],['left','shelf'],['shelf','mid'],
-    ['mid','right'],['mid','mkt'],['low','mkt'],['mid','tea'],['low','tea'],['tea','bar'],['bar','sofa']
+    ['ent','c_ruby'],['c_ruby','c_exec'],['c_exec','c_hari'],['c_hari','c_haru'],['c_haru','c_water'],
+    ['c_exec','exec_door'],['exec_door','exec_room'],['exec_room','pantry'],
+    ['c_haru','haru_door'],['haru_door','haru_room'],
+    ['c_ruby','ruby_door'],['ruby_door','ruby_room'],
+    ['c_hari','hari_door'],['hari_door','hari_room'],
+    ['c_haru','duri_door'],['duri_door','duri_room']
   ];
   var ADJ = {};
   EDGES.forEach(function(e){ (ADJ[e[0]] = ADJ[e[0]] || []).push(e[1]); (ADJ[e[1]] = ADJ[e[1]] || []).push(e[0]); });
 
-  /* 자리 → 통로 출구 경로(마지막 점 = node) · 산책 목적지 후보 */
+  /* 자리 → 방 노드 출구 경로(마지막 점 = node) · 산책 목적지 후보 */
   var HOME = {
-    yeni:{ node:'shelf', exit:[[264,392],[240,470],[232,520]], spots:['shelf','top','left','mkt','tea','bar','sofa'] },
-    haru:{ node:'top',   exit:[[648,338],[596,300],[508,352]], spots:['top','right','mid','mkt','tea','bar','sofa','left'] },
-    ruby:{ node:'right', exit:[[758,338],[826,300],[858,400],[852,525]], spots:['right','top','mid','tea','bar','sofa','mkt'] },
-    hari:{ node:'mid',   exit:[[198,682],[262,626],[262,552],[508,548]], spots:['mid','tea','bar','sofa','mkt','top','left'] },
-    duri:{ node:'mid',   exit:[[337,682],[272,630],[272,552],[508,548]], spots:['mid','tea','bar','sofa','mkt','top','left'] }
+    yeni:{ node:'exec_room', exit:[[315,269],[422,268],[422,395],[298,395]], spots:['pantry','c_hari','c_haru','c_water','ent'] },
+    haru:{ node:'haru_room', exit:[[826,272],[706,272],[706,398],[769,398]], spots:['pantry','c_exec','c_hari','c_water','ent'] },
+    ruby:{ node:'ruby_room', exit:[[200,790],[246,700]], spots:['pantry','c_exec','c_hari','c_water','ent'] },
+    hari:{ node:'hari_room', exit:[[514,790],[512,700]], spots:['pantry','c_exec','ent','c_water'] },
+    duri:{ node:'duri_room', exit:[[828,790],[778,700]], spots:['pantry','c_exec','ent','c_water'] }
   };
 
   var W = {}, canvas = null, enabled = false, tickTimer = null, rafId = null;
@@ -1640,6 +1654,7 @@ var WANDER = (function(){
     w.pin.style.left = pctX(t.x); w.pin.style.top = pctY(t.y);
     w.state = 'walk';
     w.pin.classList.add('is-std', 'is-walk');
+    setSprite(id, true); /* 이동·잠시 멈춤 동안은 반드시 선 모습(-stand) */
     w.timer = setTimeout(function(){
       w.timer = null;
       w.cur = [t.x, t.y];
@@ -1648,6 +1663,8 @@ var WANDER = (function(){
       if (t.rest){
         w.state = 'rest';
         w.pin.classList.remove('is-walk');
+        w.pin.classList.add('is-std');
+        setSprite(id, true);
         w.flip = 1; w.pin.style.setProperty('--flip', '1');
         syncTag(w);
         w.timer = setTimeout(function(){ w.timer = null; step(id); }, t.rest);
@@ -1825,6 +1842,12 @@ function renderZones(){
 function teamOf(id){
   return (state.status.teams && state.status.teams[id]) || (PEOPLE[id] && PEOPLE[id].team) || '';
 }
+/* 담당자 시트 구역 표시 — floor에 부서명이 이미 들어 있으면 중복해서 붙이지 않음 */
+function personZoneLabel(id){
+  var t = teamOf(id), f = (PEOPLE[id] && PEOPLE[id].floor) || '';
+  if (!t) return f;
+  return f.indexOf(t) === 0 ? f : (t + ' · ' + f);
+}
 
 /* ================= status (status.json + live stats) ================= */
 function shortItemName(it){
@@ -1894,7 +1917,7 @@ function loadStatusFile(){
 }
 function openPersonRefresh(id){
   var p = PEOPLE[id]; if (!p) return;
-  $('#personZone').textContent = teamOf(id) + ' · ' + p.floor;
+  $('#personZone').textContent = personZoneLabel(id);
 }
 
 /* ================= local store: 게시판 글 ================= */
@@ -2962,7 +2985,7 @@ function openPerson(id){
   var wrap = $('#personAvatarWrap');
   wrap.style.setProperty('--pc', p.color);
   $('#personAvatar').innerHTML = '<img src="assets/' + p.img + '" alt="' + esc(p.name) + '" style="width:' + p.zoom + '">';
-  $('#personZone').textContent = teamOf(id) + ' · ' + p.floor;
+  $('#personZone').textContent = personZoneLabel(id);
   $('#personName').textContent = p.name;
   var role = $('#personRole'); role.textContent = p.title; role.style.background = p.color;
   $('#personStatus').innerHTML = '<span></span><span></span>';
