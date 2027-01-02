@@ -763,6 +763,36 @@ textarea.inp{resize:vertical; min-height:96px; line-height:1.6;}
   .ex-add{font-size:10px; padding:0 9px;}
 }
 
+/* ============ v7: 일정탭 전용 섹션 (신문 · 카드뉴스 · 릴스 · 예비/폐기) ============ */
+.sec-block{margin:2px 0 14px;}
+.sec-head{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:2px 4px 7px;}
+.sec-head h3{margin:0; display:flex; align-items:center; gap:5px; font-size:14px; font-weight:900; color:var(--navy); letter-spacing:-.02em; white-space:nowrap;}
+.sec-count{display:inline-flex; align-items:center; padding:3px 8px; border-radius:999px; background:#F1E8D6; border:1px solid #E5D8C0; color:#6E5C43; font-size:9.5px; font-weight:900; white-space:nowrap;}
+.sec-empty{margin:0 0 6px; padding:14px 10px; border:1px dashed #E2D5BD; border-radius:14px; text-align:center; font-size:10.5px; font-weight:700; color:#A0907A; background:#FFFCF5;}
+.filter-scope{font-weight:700; color:#B5A58C; font-size:9px; letter-spacing:0;}
+.pl-order.news-ico{background:#E8EEF5; color:#2C5A8C; font-size:11px;}
+.pl-type.news{background:#E8EEF5; color:#2C5A8C;}
+.pl-file-viewer{display:inline-flex; align-items:center; justify-content:center; gap:4px; min-height:36px; padding:0 11px; border-radius:999px; font-size:10.5px; font-weight:900; text-decoration:none; white-space:nowrap; background:#EAF0F7; color:#2C5A8C; border:1px solid #C8D9EC;}
+.pl-file-viewer:active{background:#DCE7F3;}
+.news-memo{margin:0 2px 10px;}
+.news-edit{margin-top:0; padding-top:0; border-top:0;}
+.news-seg .seg-btn{min-height:40px; font-size:12px;}
+.news-seg .seg-btn.active{color:var(--navy);}
+.news-seg .seg-btn.active[data-issue-status="produce"]{color:#A6501F;}
+.news-seg .seg-btn.active[data-issue-status="waiting"]{color:#946508;}
+.news-seg .seg-btn.active[data-issue-status="published"]{color:#2F6B4A;}
+.news-card .pl-body .pl-file-row{margin-top:10px; padding-top:10px; padding-left:0; padding-right:0; border-top:1px solid var(--line-soft);}
+.reserve-sec{margin-top:4px; border-radius:16px; background:var(--paper); border:1px solid rgba(122,84,52,.14); box-shadow:var(--shadow-soft); overflow:hidden;}
+.sec-toggle{display:flex; align-items:center; gap:8px; width:100%; min-height:48px; padding:10px 12px; border:0; background:transparent; text-align:left;}
+.sec-toggle:active{background:#FBF6EC;}
+.sec-toggle-lab{flex:1; display:flex; align-items:center; gap:5px; font-size:13px; font-weight:900; color:var(--navy); letter-spacing:-.02em; white-space:nowrap;}
+.sec-arrow{font-size:11px; color:#B5A489; font-weight:800; transition:transform .15s;}
+#reserveToggle[aria-expanded="true"] .sec-arrow{transform:rotate(90deg);}
+#reserveBody{padding:0 8px 8px; border-top:1px dashed var(--line);}
+#reserveList{padding-top:8px;}
+#reserveList .pl-card{margin-bottom:8px;}
+#reserveList .pl-card:last-child{margin-bottom:0;}
+
 /* ============ v6: 직원 멘션 (요청 대상) ============ */
 .post-top{flex-wrap:wrap; row-gap:4px;}
 .pill-row{flex-wrap:wrap; row-gap:4px;}
@@ -903,27 +933,67 @@ textarea.inp{resize:vertical; min-height:96px; line-height:1.6;}
           <span class="done-count" id="hideDoneCount" aria-live="polite">숨김 0호</span>
         </div>
         <div id="schedTableWrap"></div>
-        <p class="sched-note">시간은 웹 뷰어·인스타에 올라간 시각이에요(대기 항목은 예약 시각). 호차·배지를 누르면 아래 게시물 카드가 열려요.</p>
+        <p class="sched-note">시간은 웹 뷰어·인스타에 올라간 시각이에요(대기 항목은 예약 시각). ‘신문 발행’ 셀을 누르면 아래 📰 신문 카드가 열려요.</p>
       </section>
 
-      <div class="sched-filters">
-        <div class="filter-lab">단계 필터</div>
-        <div class="filter-row" id="postStageFilter" role="group" aria-label="단계 필터"></div>
-        <div class="filter-lab">게시 상태</div>
-        <div class="filter-row" id="postStatusFilter" role="group" aria-label="게시 상태 필터"></div>
-      </div>
-      <div class="filter-note" id="schedFilterNote" hidden><span id="schedFilterNoteText"></span><button type="button" id="schedFilterClear">전체 보기</button></div>
+      <div id="schedSections">
+        <!-- 📰 신문 (호차 발행) -->
+        <section class="sec-block" id="newsSection" aria-label="신문 발행">
+          <div class="sec-head">
+            <h3><span aria-hidden="true">📰</span> 신문</h3>
+            <span class="sec-count" id="newsCount"></span>
+          </div>
+          <div id="newsList" class="sched-list"></div>
+          <p class="sec-empty" id="newsEmpty" hidden>표시할 신문 호차가 없어요.</p>
+        </section>
 
-      <div id="schedList" class="sched-list"></div>
-      <div id="schedEmpty" class="empty" hidden>
-        <span class="em" aria-hidden="true">🗂️</span>
-        <p id="schedEmptyText">조건에 맞는 게시물이 없어요.</p>
+        <!-- 🖼️ 카드뉴스 · 🎬 릴스 필터 -->
+        <div class="sched-filters" id="instaFilters">
+          <div class="filter-lab">단계 필터 <span class="filter-scope">(카드뉴스 · 릴스)</span></div>
+          <div class="filter-row" id="postStageFilter" role="group" aria-label="단계 필터"></div>
+          <div class="filter-lab">게시 상태</div>
+          <div class="filter-row" id="postStatusFilter" role="group" aria-label="게시 상태 필터"></div>
+        </div>
+        <div class="filter-note" id="schedFilterNote" hidden><span id="schedFilterNoteText"></span><button type="button" id="schedFilterClear">전체 보기</button></div>
+
+        <!-- 🖼️ 카드뉴스 -->
+        <section class="sec-block" id="cardSection" aria-label="카드뉴스">
+          <div class="sec-head">
+            <h3><span aria-hidden="true">🖼️</span> 카드뉴스</h3>
+            <span class="sec-count" id="cardCount"></span>
+          </div>
+          <div id="cardList" class="sched-list"></div>
+          <p class="sec-empty" id="cardEmpty" hidden>표시할 카드뉴스가 없어요.</p>
+        </section>
+
+        <!-- 🎬 릴스 -->
+        <section class="sec-block" id="reelSection" aria-label="릴스">
+          <div class="sec-head">
+            <h3><span aria-hidden="true">🎬</span> 릴스</h3>
+            <span class="sec-count" id="reelCount"></span>
+          </div>
+          <div id="reelList" class="sched-list"></div>
+          <p class="sec-empty" id="reelEmpty" hidden>표시할 릴스가 없어요.</p>
+        </section>
+
+        <!-- 🗂️ 예비 · 폐기 콘텐츠 (접어두기) -->
+        <section class="sec-block reserve-sec" id="reserveSection" aria-label="예비 · 폐기 콘텐츠">
+          <button type="button" class="sec-toggle" id="reserveToggle" aria-expanded="false" aria-controls="reserveBody">
+            <span class="sec-toggle-lab"><span aria-hidden="true">🗂️</span> 예비 · 폐기 콘텐츠</span>
+            <span class="sec-count" id="reserveCount"></span>
+            <span class="sec-arrow" id="reserveArrow" aria-hidden="true">▸</span>
+          </button>
+          <div id="reserveBody" hidden>
+            <div id="reserveList" class="sched-list"></div>
+            <p class="sec-empty" id="reserveEmpty" hidden>예비 · 폐기 콘텐츠가 없어요.</p>
+          </div>
+        </section>
       </div>
 
       <!-- 🎬 추가 콘텐츠 일정표 (정규 신문과 분리) -->
       <section class="extra-sec" id="extraSection" aria-label="추가 콘텐츠 일정표">
         <div class="extra-head">
-          <div><h3>🎬 추가 콘텐츠 일정표</h3><p>정규 신문과 따로 관리하는 홍보 · 예비 · 기타 콘텐츠</p></div>
+          <div><h3>🎬 추가 콘텐츠 일정표</h3><p>정규 신문과 따로 관리하는 홍보 · 기타 콘텐츠 (예비 · 폐기는 위에서 접어 관리)</p></div>
           <button type="button" class="ex-add" id="extraAdd">+ 추가 콘텐츠 등록</button>
         </div>
         <div class="extra-filter" id="extraFilter" role="group" aria-label="추가 콘텐츠 분류 필터"></div>
@@ -1299,7 +1369,7 @@ var EXTRA_CATS = [
   { id:'etc', label:'기타' }
 ];
 var EXTRA_IDS = ['promo','reserve','etc'];
-var SEED_DATA = {"source":"mini-apps/geulirang-board/index.html (SEED)","extractedAt":"2027-01-02T10:10:47+09:00","viewerBase":"https://geulirang-airang.github.io/","issues":[{"id":"1","no":1,"date":"2026-12-28","title":"보름달이 풍선처럼 부풀었을까?","viewerStatus":"published","viewerDate":"2026-12-28","viewerTime":"20:46","viewerUrl":"https://geulirang-airang.github.io/#issue-1","pdfReady":true,"downloadUrl":"https://drive.google.com/drive/folders/1NS5s4_trK_5BHKibJu0ROfBFOCa3JeYJ","memo":"신문 PDF 2쪽 완성 · 슈퍼문·자선냄비 카드뉴스 각 7장 확정본 (5~8세) · 릴스 하리버전 완성 · 드라이브 공개 폴더에 PDF 업로드 완료(글이랑아이랑 제1호 - 보름달은 왜 풍선처럼 커 보일까 (26.12.28).pdf)","titleHtml":"보름달이 풍선처럼 부풀었을까?","memoHtml":"신문 PDF 2쪽 완성 · 슈퍼문·자선냄비 카드뉴스 각 7장 확정본 (5~8세) · 릴스 하리버전 완성 · 드라이브 공개 폴더에 PDF 업로드 완료(글이랑아이랑 제1호 - 보름달은 왜 풍선처럼 커 보일까 (26.12.28).pdf)"},{"id":"2","no":2,"date":"2026-12-29","title":"겨울 논의 두루미와 청계천 우유병","viewerStatus":"published","viewerDate":"2026-12-28","viewerTime":"20:46","viewerUrl":"https://geulirang-airang.github.io/#issue-2","pdfReady":true,"downloadUrl":"https://drive.google.com/drive/folders/1NS5s4_trK_5BHKibJu0ROfBFOCa3JeYJ","memo":"신문 PDF 2쪽 완성 · 드라이브 공개 폴더에 PDF 업로드 완료(글이랑아이랑 제2호 - 겨울 논의 두루미와 청계천 우유병 (26.12.29).pdf)","titleHtml":"겨울 논의 두루미와 청계천 우유병","memoHtml":"신문 PDF 2쪽 완성 · 드라이브 공개 폴더에 PDF 업로드 완료(글이랑아이랑 제2호 - 겨울 논의 두루미와 청계천 우유병 (26.12.29).pdf)"},{"id":"3","no":3,"date":"2026-12-30","title":"어린이집 지붕에 누구 발자국이 있을까?","viewerStatus":"published","viewerDate":"2026-12-29","viewerTime":"22:12","viewerUrl":"https://geulirang-airang.github.io/#issue-3","pdfReady":true,"downloadUrl":"","memo":"신문 PDF 2쪽 완성 · 웹 뷰어(geulirang-airang.github.io)에 12/29 22:12 발행완료 (제3호 수상한 도시의 이웃들)","titleHtml":"어린이집 지붕에 누구 발자국이 있을까?","memoHtml":"신문 PDF 2쪽 완성 · 웹 뷰어(geulirang-airang.github.io)에 12/29 22:12 발행완료 (제3호 수상한 도시의 이웃들)"},{"id":"4","no":4,"date":"2026-12-31","title":"2026년 마지막 밤, 보신각 종을 누가 울릴까요?","viewerStatus":"published","viewerDate":"2026-12-30","viewerTime":"22:15","viewerUrl":"https://geulirang-airang.github.io/#issue-4","pdfReady":true,"downloadUrl":"","memo":"신문 PDF 2쪽 최종확정본 · 웹 뷰어(geulirang-airang.github.io)에 12/30 22:15 발행완료 (제4호 2026년 마지막 밤, 보신각 종을 누가 울릴까요?)","titleHtml":"2026년 마지막 밤, 보신각 종을 누가 울릴까요?","memoHtml":"신문 PDF 2쪽 최종확정본 · 웹 뷰어(geulirang-airang.github.io)에 12/30 22:15 발행완료 (제4호 2026년 마지막 밤, 보신각 종을 누가 울릴까요?)"},{"id":"5","no":5,"date":"2027-01-01","title":"새해 첫 해는 어디에서 먼저 뜰까요?","viewerStatus":"published","viewerDate":"2026-12-31","viewerTime":"22:11","viewerUrl":"https://geulirang-airang.github.io/#issue-5","pdfReady":true,"downloadUrl":"","memo":"신문 PDF 2쪽 확정본(270101_글이랑아이랑_제5호_수정본_v5.pdf) · 웹 뷰어(geulirang-airang.github.io)에 12/31 22:11 발행완료 (제5호 새해 첫 해는 어디에서 먼저 뜰까요?) · 카드뉴스 7장(새해첫해)·릴스 66.4초 완성(하루 리뉴얼 최종본)","titleHtml":"새해 첫 해는 어디에서 먼저 뜰까요?","memoHtml":"신문 PDF 2쪽 확정본(270101_글이랑아이랑_제5호_수정본_v5.pdf) · 웹 뷰어(geulirang-airang.github.io)에 12/31 22:11 발행완료 (제5호 새해 첫 해는 어디에서 먼저 뜰까요?) · 카드뉴스 7장(새해첫해)·릴스 66.4초 완성(하루 리뉴얼 최종본)"},{"id":"6","no":6,"date":"2027-01-04","title":"별똥별이 지면 별이 하나 줄까?","viewerStatus":"none","viewerDate":"","viewerTime":"","viewerUrl":"https://geulirang-airang.github.io/#issue-6","pdfReady":true,"downloadUrl":"https://drive.google.com/file/d/1b82mRqbroXwmiEl0Mh_b4d__SoAt9SmL/view","memo":"1월 4일(월)자 · 신문 PDF 2쪽 최종확정본 v2 · 카드뉴스 PDF 7장·ZIP 확정(하루 공지 270102) · 웹 뷰어 공개 목표 1/3 22:00 [[stage:produce]] [[owner:하루]]","titleHtml":"별똥별이 지면 별이 하나 줄까?","memoHtml":"1월 4일(월)자 · 신문 PDF 2쪽 최종확정본 v2 · 카드뉴스 PDF 7장·ZIP 확정(하루 공지 270102) · 웹 뷰어 공개 목표 1/3 22:00 [[stage:produce]] [[owner:하루]]"}],"posts":[{"id":"2","order":1,"issueId":"","issueLabel":"계정 소개","sectionId":"","sectionTitle":"","title":"계정 소개 피드 (고정)","type":"카드뉴스","status":"reserve","date":"","time":"","url":"","owner":"미정","caption":"워킹맘 쌍둥이 엄마가 직접 아이들과 읽는 신문, 「글이랑 아이랑」 📰\n\n어린이신문도 구독하고 싶고 워크지도 해주고 싶지만, 현실적으로 매일 챙기기 쉽지 않잖아요.\n그래서 부담 없이 아이와 하루 5분, 한 장만 같이 읽을 수 있게 만들었어요.\n\n✔ 5~8세 문해력 읽기 본체 + 사고력 수학 퀴즈·이모지 영어 한마디 가볍게 찍먹\n✔ 눈으로 따라 읽는 카드뉴스와 또박또박 읽어주는 기사 릴스\n✔ 아빠도, 할머니도 5분만 함께 읽을 수 있는 쉬운 구성\n\n❓ 오늘의 질문: 우리 아이는 어떤 이야기를 제일 좋아하나요?\n📄 실제 신문 PDF는 프로필 링크에서 바로 무료로 받아보실 수 있어요!\n📌 저장해 두고 아이와 한 장씩 꺼내 보세요.","tags":"#글이랑아이랑 #유아문해력 #어린이신문 #5세 #6세 #7세 #8세 #초등문해력 #엄마표독서 #쌍둥이육아 #워킹맘육아 #무료워크지 #하루한장","asset":"card-intro","note":"폐기(소개 릴스로 대체, 270102 v5)"},{"id":"1","order":2,"issueId":"1","issueLabel":"제1호","sectionId":"1-1","sectionTitle":"세상이랑 · 보름달이 풍선처럼 부풀었을까?","title":"제1호 · 슈퍼문 카드뉴스 (7장)","type":"카드뉴스","status":"posted","date":"2027-01-02","time":"00:46","url":"https://www.instagram.com/p/DhqJ9vDEiUW/?cnvx=NDFhM3h2NTBqeDBv","owner":"두리","caption":"12월 24일 밤, 올해 가장 큰 보름달이 떴어요 🌕\n\n달이 지구에 더 가까이 와서 크게 보인 '슈퍼문'이었어요.\n달 크기는 그대로, 가까워서 커 보인 거래요.\n같은 공도 눈앞에 있으면 커 보이는 것처럼요!\n\n오늘은 한 줄만 읽어도 괜찮아요. 이 한 장만 아이랑 보세요.\n👉 귤을 팔을 쭉 뻗어 들었을 때와 얼굴 가까이 댔을 때, 어느 쪽이 더 커 보이는지 해보세요.\n\n저장해 두고 천천히 꺼내 보세요 🌱\n아빠·할머니께도 보내 주세요 👨‍👩‍👧\n📄 PDF는 프로필 링크에서 바로 받아가세요!\n\n자료: 한국천문연구원 「2026년도 주목할 천문현상」","tags":"#글이랑아이랑 #슈퍼문 #보름달 #유아문해력 #어린이신문 #5세한글 #6세한글 #7세한글 #책육아 #신문활용교육","asset":"card-supermoon","note":"[[stage:done]]"},{"id":"3","order":3,"issueId":"1","issueLabel":"제1호","sectionId":"1-1","sectionTitle":"세상이랑 · 보름달이 풍선처럼 부풀었을까?","title":"제1호 · 슈퍼문 읽어주는 릴스 (66.6초)","type":"릴스","status":"posted","date":"2027-01-01","time":"08:35","url":"https://www.instagram.com/reel/DhoaB4pSpiP/","owner":"미정","caption":"12월 24일 밤, 올해 가장 큰 보름달이 떴어요 🌕\n바쁠 땐 아이에게 이 릴스를 틀어 주고, 한 줄씩 눈으로 따라 읽게 해 주세요!\n\n달이 왜 풍선처럼 커 보였는지, 차분한 목소리로 1분 만에 들려드려요.\n저장해 두고 잠들기 전에 꺼내 보세요 🌱\n\n📰 더 많은 기사와 놀이판은 프로필 링크에서 무료로 보고 바로 인쇄할 수 있어요!\n자료: 한국천문연구원 「2026년도 주목할 천문현상」","tags":"#글이랑아이랑 #슈퍼문 #보름달 #읽어주는릴스 #유아문해력 #어린이신문 #5세 #6세 #7세 #8세 #초등문해력 #책육아","asset":"reel-supermoon","note":"보드에 저장된 초안 캡션 — 실제 게시할 때 쓴 최종 캡션과 다를 수 있어요."},{"id":"5","order":4,"issueId":"","issueLabel":"계정 소개","sectionId":"","sectionTitle":"","title":"계정 홍보용 목업 릴스 (21.4초)","type":"릴스","status":"ready","date":"","time":"","url":"","owner":"미정","caption":"어린이신문도 워크지도 챙겨주고 싶은데, 매일 챙기기 쉽지 않죠 🥲\n\n그래서 워킹맘 쌍둥이 엄마가 직접 아이들과 읽는 5~8세 무료 어린이신문, 「글이랑 아이랑」을 만들었어요!\n\n✔ 눈으로 따라 읽는 카드뉴스\n✔ 바쁜 날엔 또박또박 읽어 주는 기사 릴스\n✔ 폰으로 바로 보고 집에서 A4 인쇄까지 한 번에!\n\n📰 더 많은 기사와 놀이판은 프로필 링크에서 무료로 보고 바로 인쇄할 수 있어요!\n📌 팔로우해 두시고 오늘부터 하루 5분만 같이 읽어봐요 🌱","tags":"#글이랑아이랑 #어린이신문 #유아문해력 #5세 #6세 #7세 #8세 #초등문해력 #엄마표독서 #쌍둥이육아 #워킹맘육아 #무료워크지 #하루한장","asset":"reel-promo","note":"보류(팔로워 100명↑/협업 시)"},{"id":"6","order":5,"issueId":"2","issueLabel":"제2호","sectionId":"2-1","sectionTitle":"세상이랑 · 겨울 논에 누가 밥상을 차렸을까?","title":"제2호 · 두루미 카드뉴스 (7장)","type":"카드뉴스","status":"ready","date":"2027-01-05","time":"10:00","url":"","owner":"미정","caption":"겨울 논에 누가 밥상을 차렸을까요? 🕊️\n\n머리에 빨간 점이 있는 겨울 철새 두루미가 텅 빈 논에서 찾아 먹는 ‘낙곡’ 이야기!\n왜 사람들이 철원 논에 옥수수와 쌀 600kg을 뿌렸는지, 아이랑 그림 넘기며 가볍게 읽어 보세요.\n\n❓ 오늘의 질문: 추운 겨울, 새들은 밥을 어디에서 찾을까?\n저장해 두고 천천히 꺼내 보세요 🌱\n📰 더 많은 기사와 놀이판은 프로필 링크에서 무료로 보고 바로 인쇄할 수 있어요!\n\n자료: 뉴스탭 · 철원 두루미 먹이 지원","tags":"#글이랑아이랑 #어린이신문 #유아문해력 #두루미 #겨울철새","asset":"card-durumi","note":""},{"id":"7","order":6,"issueId":"2","issueLabel":"제2호","sectionId":"2-1","sectionTitle":"세상이랑 · 겨울 논에 누가 밥상을 차렸을까?","title":"제2호 · 두루미 읽어주는 릴스 (57.0초)","type":"릴스","status":"ready","date":"2027-01-06","time":"10:00","url":"","owner":"미정","caption":"겨울 논에 누가 밥상을 차렸을까요? 🕊️\n바쁠 땐 아이에게 이 릴스를 틀어 주고, 한 줄씩 눈으로 따라 읽게 해 주세요!\n\n머리에 빨간 점이 있는 두루미가 텅 빈 논에서 찾아 먹는 ‘낙곡’ 이야기를 차분한 목소리로 들려드려요.\n❓ 오늘의 질문: 두루미 머리 위 빨간 점, 그림에서 찾아볼까?\n저장해 두고 잠들기 전에 꺼내 보세요 🌱\n\n📰 더 많은 기사와 놀이판은 프로필 링크에서 무료로 보고 바로 인쇄할 수 있어요!\n자료: 뉴스탭 · 철원 두루미 먹이 지원","tags":"#글이랑아이랑 #어린이신문 #유아문해력 #두루미 #읽어주는릴스","asset":"reel-durumi","note":""},{"id":"8","order":7,"issueId":"3","issueLabel":"제3호","sectionId":"3-1","sectionTitle":"세상이랑 · 어린이집 지붕에 누구 발자국이 있을까?","title":"제3호 · 수상한 도시의 이웃들 카드뉴스 (7장)","type":"카드뉴스","status":"ready","date":"2027-01-04","time":"12:30","url":"","owner":"미정","caption":"어린이집 지붕에 누구 발자국이 있을까? 🐾\n\n고양이 도도와 모모를 따라 빌딩숲을 지나 습지까지!\n20분마다 낮과 밤이 바뀌는 경기북부어린이박물관 《수상한 도시의 이웃들》 전시 이야기를 아이랑 가볍게 읽어 보세요.\n\n❓ 오늘의 질문: 우리 동네에는 어떤 동물 이웃이 살고 있을까?\n저장해 두고 천천히 꺼내 보세요 🌱\n📰 더 많은 기사와 놀이판은 프로필 링크에서 무료로 보고 바로 인쇄할 수 있어요!\n\n자료: 경기북부어린이박물관 · 얼리어답터신문","tags":"#글이랑아이랑 #어린이신문 #유아문해력 #경기북부어린이박물관 #아이와가볼만한곳","asset":"card-susan","note":""},{"id":"9","order":8,"issueId":"3","issueLabel":"제3호","sectionId":"3-1","sectionTitle":"세상이랑 · 어린이집 지붕에 누구 발자국이 있을까?","title":"제3호 · 수상한 도시의 이웃들 읽어주는 릴스 (58.9초)","type":"릴스","status":"ready","date":"2027-01-05","time":"12:30","url":"","owner":"미정","caption":"어린이집 지붕에 누구 발자국이 있을까요? 🐾\n바쁠 땐 아이에게 이 릴스를 틀어 주고, 한 줄씩 눈으로 따라 읽게 해 주세요!\n\n파란 지붕에 콕콕 찍힌 고양이 발자국과 비둘기 흔적, 20분마다 낮이 됐다가 밤이 되는 《수상한 도시의 이웃들》 전시 이야기를 차분한 목소리로 들려드려요.\n❓ 오늘의 질문: 발자국만 보고 어떤 동물인지 맞힐 수 있어?\n저장해 두고 잠들기 전에 꺼내 보세요 🌱\n\n📰 더 많은 기사와 놀이판은 프로필 링크에서 무료로 보고 바로 인쇄할 수 있어요!\n자료: 경기북부어린이박물관 · 얼리어답터신문","tags":"#글이랑아이랑 #어린이신문 #유아문해력 #경기북부어린이박물관 #읽어주는릴스","asset":"reel-susan","note":""},{"id":"10","order":9,"issueId":"4","issueLabel":"제4호","sectionId":"4-1","sectionTitle":"세상이랑 · 2026년 마지막 밤, 보신각 종을 누가 울릴까요?","title":"제4호 · 보신각 카드뉴스 (7장)","type":"카드뉴스","status":"ready","date":"2027-01-03","time":"","url":"","owner":"미정","caption":"2026년 마지막 밤, 보신각 종을 누가 울렸을까요? 🔔\n\n열일곱 명의 시민 대표가 서른세 번 제야의 종을 울리며 2027년을 맞이했어요.\n보신각 바깥에 나타난 새해 상징 ‘붉은 양’ 이야기까지, 카드로 쉽게 읽어 보세요.\n\n❓ 오늘의 질문: 종이 서른세 번 울리는 동안, 어떤 소원을 빌고 싶어?\n저장해 두고 천천히 꺼내 보세요 🌱\n📰 더 많은 기사와 놀이판은 프로필 링크에서 무료로 보고 바로 인쇄할 수 있어요!\n\n자료: 서울특별시 · 뉴스1 · 경향신문","tags":"#글이랑아이랑 #어린이신문 #유아문해력 #제야의종 #붉은양의해","asset":"card-bosingak","note":"[[slot:오전/점심]]"},{"id":"11","order":10,"issueId":"4","issueLabel":"제4호","sectionId":"4-1","sectionTitle":"세상이랑 · 2026년 마지막 밤, 보신각 종을 누가 울릴까요?","title":"제4호 · 보신각 읽어주는 릴스 (59.6초)","type":"릴스","status":"ready","date":"2027-01-03","time":"21:00","url":"","owner":"미정","caption":"12월 31일 밤, 보신각 종은 몇 번 울렸을까요? 🔔\n바쁠 땐 아이에게 이 릴스를 틀어 주고, 한 줄씩 눈으로 따라 읽게 해 주세요!\n\n밤 11시 15분 보신각 타종 행사와 열일곱 명의 시민 대표, 서른세 번 울린 종소리 이야기를 차분한 목소리로 들려드려요.\n❓ 오늘의 질문: 올해 우리 가족 소원은 뭐야?\n저장해 두고 잠들기 전에 꺼내 보세요 🌱\n\n📰 더 많은 기사와 놀이판은 프로필 링크에서 무료로 보고 바로 인쇄할 수 있어요!\n자료: 서울특별시 · 경향신문","tags":"#글이랑아이랑 #어린이신문 #유아문해력 #제야의종 #읽어주는릴스","asset":"reel-bosingak","note":""},{"id":"12","order":11,"issueId":"5","issueLabel":"제5호","sectionId":"5-1","sectionTitle":"세상이랑 · 새해 첫 해는 어디에서 먼저 뜰까요?","title":"제5호 · 새해첫해 카드뉴스 (7장)","type":"카드뉴스","status":"posted","date":"2027-01-02","time":"","url":"https://www.instagram.com/p/DhrOQxnksuH/","owner":"미정","caption":"새해 첫 해는 어디에서 먼저 떴을까요? 🌅\n\n1월 1일, 우리나라에서 새해 첫 해가 가장 먼저 뜬 곳은 독도예요. 오전 7시 26분이었지요.\n울산 간절곶 7시 31분, 부산 7시 32분, 서울 7시 47분, 인천 7시 48분.\n독도와 인천은 딱 22분 차이! 같은 아침인데 해 뜨는 시간이 다르다니 신기하죠?\n\n❓ 오늘의 질문: 우리 집에서는 해가 몇 시쯤 뜨는 것 같아?\n저장해 두고 천천히 꺼내 보세요 🌱\n아빠·할머니께도 보내 주세요 👨‍👩‍👧\n📰 더 많은 기사와 놀이판은 프로필 링크에서 무료로 보고 바로 인쇄할 수 있어요!\n\n자료: 한국천문연구원 · 조선비즈(2026. 12. 28.)","tags":"#글이랑아이랑 #어린이신문 #유아문해력 #새해일출 #해돋이","asset":"card-newyear","note":"[[slot:오전/점심]]"},{"id":"13","order":12,"issueId":"5","issueLabel":"제5호","sectionId":"5-1","sectionTitle":"세상이랑 · 새해 첫 해는 어디에서 먼저 뜰까요?","title":"제5호 · 새해첫해 읽어주는 릴스 (66.4초)","type":"릴스","status":"ready","date":"2027-01-02","time":"21:00","url":"","owner":"미정","caption":"새해 첫 해는 어디에서 먼저 떴을까요? 🌅\n바쁠 땐 아이에게 이 릴스를 틀어 주고, 한 줄씩 눈으로 따라 읽게 해 주세요!\n\n독도 7시 26분부터 인천 7시 48분까지, 새해 첫 일출 시각 이야기를 차분한 목소리로 들려드려요.\n❓ 오늘의 질문: 내일 아침, 해 뜨는 걸 같이 볼까?\n저장해 두고 아침에 아이와 함께 들어 보세요 🌱\n\n📰 더 많은 기사와 놀이판은 프로필 링크에서 무료로 보고 바로 인쇄할 수 있어요!\n자료: 한국천문연구원 · 조선비즈(2026. 12. 28.)","tags":"#글이랑아이랑 #어린이신문 #유아문해력 #새해일출 #읽어주는릴스","asset":"reel-newyear","note":""},{"id":"14","order":13,"issueId":"","issueLabel":"계정 소개","sectionId":"","sectionTitle":"","title":"계정 소개 · 읽어주는 소개 릴스 (38.5초)","type":"릴스","status":"posted","date":"2027-01-01","time":"15:34","url":"https://www.instagram.com/reel/DhpKqZTyUpy/","owner":"미정","caption":"하루 5분, 워킹맘 쌍둥이 엄마가 만든 무료 어린이신문 📰\n다섯 살부터 여덟 살까지, 아이와 하루 5분 한 장이면 충분해요!\n\n✔ 눈으로 넘기는 카드뉴스\n✔ 귀에 쏙쏙 들어오는 기사 낭독 릴스\n✔ 폰으로 보거나 A4로 인쇄하는 놀이판\n✔ 신문과 놀이판은 프로필 링크에서 무료 PDF로!\n\n📰 더 많은 기사와 놀이판은 프로필 링크에서 무료로 보고 바로 인쇄할 수 있어요!\n📌 저장해 두고 오늘부터 아이와 한 장씩 꺼내 보세요 🌱","tags":"#글이랑아이랑 #어린이신문 #유아문해력 #5세 #6세 #7세 #8세 #초등문해력 #무료신문 #하루한장 #쌍둥이육아 #워킹맘육아","asset":"reel-intro","note":"보드에 저장된 초안 캡션 — 실제 게시할 때 쓴 최종 캡션과 다를 수 있어요."},{"id":"4","order":null,"issueId":"1","issueLabel":"제1호","sectionId":"1-2","sectionTitle":"이웃이랑 · 빨간 자선냄비에 뭘 넣지?","title":"제1호 · 자선냄비 카드뉴스 (7장)","type":"카드뉴스","status":"reserve","date":"","time":"","url":"","owner":"예니 대표님","caption":"겨울 거리에서 들리는 종소리 🔔\n빨간 냄비 속 작은 동전이 모여 누군가의 따뜻한 밥과 이불이 돼요.\n\n티끌 모아 태산처럼, 오늘 아이와 나눔 이야기 한 줄 읽어 보세요.\n📄 PDF는 프로필 링크에서 바로 받아가세요!","tags":"#글이랑아이랑 #자선냄비 #티끌모아태산 #유아문해력 #어린이신문 #5세 #6세 #7세 #8세 #책육아","asset":"card-jaseonnaembi","note":"연말 소재 · 올해 12월 보관(v5)"},{"id":"15","order":14,"issueId":"6","issueLabel":"제6호","sectionId":"6-1","sectionTitle":"세상이랑 · 별똥별이 지면 별이 하나 줄까?","title":"제6호 · 별똥별 카드뉴스 (7장)","type":"카드뉴스","status":"ready","date":"2027-01-05","time":"21:00","url":"","owner":"미정","caption":"별똥별이 지면 별이 하나 줄까요? 🌠\n\n사분의자리 유성우는 1월 4일 새벽에 볼 수 있을 거라고 예측했어요.\n별똥별의 정체는 별이 아니라, 우주 먼지가 지구 공기와 부딪히며 빛나는 모습이랍니다.\n그래서 별은 줄지 않아요. 스페인의 새해 포도 열두 알 이야기도 함께 읽어 보세요 🍇\n\n❓ 오늘의 질문: 별똥별을 세어 본 적 있어? 몇 개까지 셀 수 있을까?\n저장해 두고 천천히 꺼내 보세요 🌱\n아빠·할머니께도 보내 주세요 👨‍👩‍👧\n📰 더 많은 기사와 놀이판은 프로필 링크에서 무료로 보고 바로 인쇄할 수 있어요!\n\n자료: 한국천문연구원","tags":"#글이랑아이랑 #어린이신문 #유아문해력 #별똥별 #유성우","asset":"card-stardust","note":""},{"id":"16","order":15,"issueId":"6","issueLabel":"제6호","sectionId":"6-1","sectionTitle":"세상이랑 · 별똥별이 지면 별이 하나 줄까?","title":"제6호 · 별똥별 읽어주는 릴스","type":"릴스","status":"ready","date":"2027-01-04","time":"10:00","url":"","owner":"미정","caption":"별똥별이 지면, 하늘의 별이 하나 줄어들까요? 🌠\n바쁠 땐 아이에게 이 릴스를 틀어 주고, 한 줄씩 눈으로 따라 읽게 해 주세요!\n\n사분의자리 유성우는 1월 4일 새벽에 볼 수 있을 거라고 예측했어요. 별똥별은 별이 아니라, 작은 먼지가 지구 공기와 부딪혀 빛나는 거예요.\n❓ 오늘의 질문: 별똥별을 보면 어떤 소원을 빌고 싶어?\n저장해 두고 잠들기 전에 꺼내 보세요 🌱\n\n📰 더 많은 기사와 놀이판은 프로필 링크에서 무료로 보고 바로 인쇄할 수 있어요!\n자료: 한국천문연구원","tags":"#글이랑아이랑 #어린이신문 #유아문해력 #별똥별 #읽어주는릴스","asset":"reel-stardust","note":""}],"totals":{"issues":6,"posts":16,"ready":10,"posted":4,"reserve":2}};
+var SEED_DATA = {"source":"mini-apps/geulirang-board/index.html (SEED)","extractedAt":"2027-01-02T10:10:47+09:00","viewerBase":"https://geulirang-airang.github.io/","issues":[{"id":"1","no":1,"date":"2026-12-28","title":"보름달이 풍선처럼 부풀었을까?","viewerStatus":"published","viewerDate":"2026-12-28","viewerTime":"20:46","viewerUrl":"https://geulirang-airang.github.io/#issue-1","pdfReady":true,"downloadUrl":"https://drive.google.com/drive/folders/1NS5s4_trK_5BHKibJu0ROfBFOCa3JeYJ","memo":"신문 PDF 2쪽 완성 · 슈퍼문·자선냄비 카드뉴스 각 7장 확정본 (5~8세) · 릴스 하리버전 완성 · 드라이브 공개 폴더에 PDF 업로드 완료(글이랑아이랑 제1호 - 보름달은 왜 풍선처럼 커 보일까 (26.12.28).pdf)","titleHtml":"보름달이 풍선처럼 부풀었을까?","memoHtml":"신문 PDF 2쪽 완성 · 슈퍼문·자선냄비 카드뉴스 각 7장 확정본 (5~8세) · 릴스 하리버전 완성 · 드라이브 공개 폴더에 PDF 업로드 완료(글이랑아이랑 제1호 - 보름달은 왜 풍선처럼 커 보일까 (26.12.28).pdf)"},{"id":"2","no":2,"date":"2026-12-29","title":"겨울 논의 두루미와 청계천 우유병","viewerStatus":"published","viewerDate":"2026-12-28","viewerTime":"20:46","viewerUrl":"https://geulirang-airang.github.io/#issue-2","pdfReady":true,"downloadUrl":"https://drive.google.com/drive/folders/1NS5s4_trK_5BHKibJu0ROfBFOCa3JeYJ","memo":"신문 PDF 2쪽 완성 · 드라이브 공개 폴더에 PDF 업로드 완료(글이랑아이랑 제2호 - 겨울 논의 두루미와 청계천 우유병 (26.12.29).pdf)","titleHtml":"겨울 논의 두루미와 청계천 우유병","memoHtml":"신문 PDF 2쪽 완성 · 드라이브 공개 폴더에 PDF 업로드 완료(글이랑아이랑 제2호 - 겨울 논의 두루미와 청계천 우유병 (26.12.29).pdf)"},{"id":"3","no":3,"date":"2026-12-30","title":"어린이집 지붕에 누구 발자국이 있을까?","viewerStatus":"published","viewerDate":"2026-12-29","viewerTime":"22:12","viewerUrl":"https://geulirang-airang.github.io/#issue-3","pdfReady":true,"downloadUrl":"","memo":"신문 PDF 2쪽 완성 · 웹 뷰어(geulirang-airang.github.io)에 12/29 22:12 발행완료 (제3호 수상한 도시의 이웃들)","titleHtml":"어린이집 지붕에 누구 발자국이 있을까?","memoHtml":"신문 PDF 2쪽 완성 · 웹 뷰어(geulirang-airang.github.io)에 12/29 22:12 발행완료 (제3호 수상한 도시의 이웃들)"},{"id":"4","no":4,"date":"2026-12-31","title":"2026년 마지막 밤, 보신각 종을 누가 울릴까요?","viewerStatus":"published","viewerDate":"2026-12-30","viewerTime":"22:15","viewerUrl":"https://geulirang-airang.github.io/#issue-4","pdfReady":true,"downloadUrl":"","memo":"신문 PDF 2쪽 최종확정본 · 웹 뷰어(geulirang-airang.github.io)에 12/30 22:15 발행완료 (제4호 2026년 마지막 밤, 보신각 종을 누가 울릴까요?)","titleHtml":"2026년 마지막 밤, 보신각 종을 누가 울릴까요?","memoHtml":"신문 PDF 2쪽 최종확정본 · 웹 뷰어(geulirang-airang.github.io)에 12/30 22:15 발행완료 (제4호 2026년 마지막 밤, 보신각 종을 누가 울릴까요?)"},{"id":"5","no":5,"date":"2027-01-01","title":"새해 첫 해는 어디에서 먼저 뜰까요?","viewerStatus":"published","viewerDate":"2026-12-31","viewerTime":"22:11","viewerUrl":"https://geulirang-airang.github.io/#issue-5","pdfReady":true,"downloadUrl":"","memo":"신문 PDF 2쪽 확정본(270101_글이랑아이랑_제5호_수정본_v5.pdf) · 웹 뷰어(geulirang-airang.github.io)에 12/31 22:11 발행완료 (제5호 새해 첫 해는 어디에서 먼저 뜰까요?) · 카드뉴스 7장(새해첫해)·릴스 66.4초 완성(하루 리뉴얼 최종본)","titleHtml":"새해 첫 해는 어디에서 먼저 뜰까요?","memoHtml":"신문 PDF 2쪽 확정본(270101_글이랑아이랑_제5호_수정본_v5.pdf) · 웹 뷰어(geulirang-airang.github.io)에 12/31 22:11 발행완료 (제5호 새해 첫 해는 어디에서 먼저 뜰까요?) · 카드뉴스 7장(새해첫해)·릴스 66.4초 완성(하루 리뉴얼 최종본)"},{"id":"6","no":6,"date":"2027-01-04","title":"별똥별이 지면 별이 하나 줄까?","viewerStatus":"waiting","viewerDate":"2027-01-03","viewerTime":"22:00","viewerUrl":"https://geulirang-airang.github.io/#issue-6","pdfReady":true,"downloadUrl":"https://drive.google.com/file/d/1b82mRqbroXwmiEl0Mh_b4d__SoAt9SmL/view","memo":"1월 4일(월)자 · 신문 PDF 2쪽 최종확정본 v2 · 카드뉴스 PDF 7장·ZIP 확정(하루 공지 270102) · 웹 뷰어 공개 목표 1/3 22:00 [[stage:ready]] [[owner:하리]]","titleHtml":"별똥별이 지면 별이 하나 줄까?","memoHtml":"1월 4일(월)자 · 신문 PDF 2쪽 최종확정본 v2 · 카드뉴스 PDF 7장·ZIP 확정(하루 공지 270102) · 웹 뷰어 공개 목표 1/3 22:00 [[stage:ready]] [[owner:하리]]"}],"posts":[{"id":"2","order":1,"issueId":"","issueLabel":"계정 소개","sectionId":"","sectionTitle":"","title":"계정 소개 피드 (고정)","type":"카드뉴스","status":"reserve","date":"","time":"","url":"","owner":"미정","caption":"워킹맘 쌍둥이 엄마가 직접 아이들과 읽는 신문, 「글이랑 아이랑」 📰\n\n어린이신문도 구독하고 싶고 워크지도 해주고 싶지만, 현실적으로 매일 챙기기 쉽지 않잖아요.\n그래서 부담 없이 아이와 하루 5분, 한 장만 같이 읽을 수 있게 만들었어요.\n\n✔ 5~8세 문해력 읽기 본체 + 사고력 수학 퀴즈·이모지 영어 한마디 가볍게 찍먹\n✔ 눈으로 따라 읽는 카드뉴스와 또박또박 읽어주는 기사 릴스\n✔ 아빠도, 할머니도 5분만 함께 읽을 수 있는 쉬운 구성\n\n❓ 오늘의 질문: 우리 아이는 어떤 이야기를 제일 좋아하나요?\n📄 실제 신문 PDF는 프로필 링크에서 바로 무료로 받아보실 수 있어요!\n📌 저장해 두고 아이와 한 장씩 꺼내 보세요.","tags":"#글이랑아이랑 #유아문해력 #어린이신문 #5세 #6세 #7세 #8세 #초등문해력 #엄마표독서 #쌍둥이육아 #워킹맘육아 #무료워크지 #하루한장","asset":"card-intro","note":"폐기(소개 릴스로 대체, 270102 v5)"},{"id":"1","order":2,"issueId":"1","issueLabel":"제1호","sectionId":"1-1","sectionTitle":"세상이랑 · 보름달이 풍선처럼 부풀었을까?","title":"제1호 · 슈퍼문 카드뉴스 (7장)","type":"카드뉴스","status":"posted","date":"2027-01-02","time":"00:46","url":"https://www.instagram.com/p/DhqJ9vDEiUW/?cnvx=NDFhM3h2NTBqeDBv","owner":"두리","caption":"12월 24일 밤, 올해 가장 큰 보름달이 떴어요 🌕\n\n달이 지구에 더 가까이 와서 크게 보인 '슈퍼문'이었어요.\n달 크기는 그대로, 가까워서 커 보인 거래요.\n같은 공도 눈앞에 있으면 커 보이는 것처럼요!\n\n오늘은 한 줄만 읽어도 괜찮아요. 이 한 장만 아이랑 보세요.\n👉 귤을 팔을 쭉 뻗어 들었을 때와 얼굴 가까이 댔을 때, 어느 쪽이 더 커 보이는지 해보세요.\n\n저장해 두고 천천히 꺼내 보세요 🌱\n아빠·할머니께도 보내 주세요 👨‍👩‍👧\n📄 PDF는 프로필 링크에서 바로 받아가세요!\n\n자료: 한국천문연구원 「2026년도 주목할 천문현상」","tags":"#글이랑아이랑 #슈퍼문 #보름달 #유아문해력 #어린이신문 #5세한글 #6세한글 #7세한글 #책육아 #신문활용교육","asset":"card-supermoon","note":"[[stage:done]]"},{"id":"3","order":3,"issueId":"1","issueLabel":"제1호","sectionId":"1-1","sectionTitle":"세상이랑 · 보름달이 풍선처럼 부풀었을까?","title":"제1호 · 슈퍼문 읽어주는 릴스 (66.6초)","type":"릴스","status":"posted","date":"2027-01-01","time":"08:35","url":"https://www.instagram.com/reel/DhoaB4pSpiP/","owner":"미정","caption":"12월 24일 밤, 올해 가장 큰 보름달이 떴어요 🌕\n바쁠 땐 아이에게 이 릴스를 틀어 주고, 한 줄씩 눈으로 따라 읽게 해 주세요!\n\n달이 왜 풍선처럼 커 보였는지, 차분한 목소리로 1분 만에 들려드려요.\n저장해 두고 잠들기 전에 꺼내 보세요 🌱\n\n📰 더 많은 기사와 놀이판은 프로필 링크에서 무료로 보고 바로 인쇄할 수 있어요!\n자료: 한국천문연구원 「2026년도 주목할 천문현상」","tags":"#글이랑아이랑 #슈퍼문 #보름달 #읽어주는릴스 #유아문해력 #어린이신문 #5세 #6세 #7세 #8세 #초등문해력 #책육아","asset":"reel-supermoon","note":"보드에 저장된 초안 캡션 — 실제 게시할 때 쓴 최종 캡션과 다를 수 있어요."},{"id":"5","order":4,"issueId":"","issueLabel":"계정 소개","sectionId":"","sectionTitle":"","title":"계정 홍보용 목업 릴스 (21.4초)","type":"릴스","status":"ready","date":"","time":"","url":"","owner":"미정","caption":"어린이신문도 워크지도 챙겨주고 싶은데, 매일 챙기기 쉽지 않죠 🥲\n\n그래서 워킹맘 쌍둥이 엄마가 직접 아이들과 읽는 5~8세 무료 어린이신문, 「글이랑 아이랑」을 만들었어요!\n\n✔ 눈으로 따라 읽는 카드뉴스\n✔ 바쁜 날엔 또박또박 읽어 주는 기사 릴스\n✔ 폰으로 바로 보고 집에서 A4 인쇄까지 한 번에!\n\n📰 더 많은 기사와 놀이판은 프로필 링크에서 무료로 보고 바로 인쇄할 수 있어요!\n📌 팔로우해 두시고 오늘부터 하루 5분만 같이 읽어봐요 🌱","tags":"#글이랑아이랑 #어린이신문 #유아문해력 #5세 #6세 #7세 #8세 #초등문해력 #엄마표독서 #쌍둥이육아 #워킹맘육아 #무료워크지 #하루한장","asset":"reel-promo","note":"보류(팔로워 100명↑/협업 시)"},{"id":"6","order":5,"issueId":"2","issueLabel":"제2호","sectionId":"2-1","sectionTitle":"세상이랑 · 겨울 논에 누가 밥상을 차렸을까?","title":"제2호 · 두루미 카드뉴스 (7장)","type":"카드뉴스","status":"ready","date":"2027-01-05","time":"10:00","url":"","owner":"미정","caption":"겨울 논에 누가 밥상을 차렸을까요? 🕊️\n\n머리에 빨간 점이 있는 겨울 철새 두루미가 텅 빈 논에서 찾아 먹는 ‘낙곡’ 이야기!\n왜 사람들이 철원 논에 옥수수와 쌀 600kg을 뿌렸는지, 아이랑 그림 넘기며 가볍게 읽어 보세요.\n\n❓ 오늘의 질문: 추운 겨울, 새들은 밥을 어디에서 찾을까?\n저장해 두고 천천히 꺼내 보세요 🌱\n📰 더 많은 기사와 놀이판은 프로필 링크에서 무료로 보고 바로 인쇄할 수 있어요!\n\n자료: 뉴스탭 · 철원 두루미 먹이 지원","tags":"#글이랑아이랑 #어린이신문 #유아문해력 #두루미 #겨울철새","asset":"card-durumi","note":""},{"id":"7","order":6,"issueId":"2","issueLabel":"제2호","sectionId":"2-1","sectionTitle":"세상이랑 · 겨울 논에 누가 밥상을 차렸을까?","title":"제2호 · 두루미 읽어주는 릴스 (57.0초)","type":"릴스","status":"ready","date":"2027-01-06","time":"10:00","url":"","owner":"미정","caption":"겨울 논에 누가 밥상을 차렸을까요? 🕊️\n바쁠 땐 아이에게 이 릴스를 틀어 주고, 한 줄씩 눈으로 따라 읽게 해 주세요!\n\n머리에 빨간 점이 있는 두루미가 텅 빈 논에서 찾아 먹는 ‘낙곡’ 이야기를 차분한 목소리로 들려드려요.\n❓ 오늘의 질문: 두루미 머리 위 빨간 점, 그림에서 찾아볼까?\n저장해 두고 잠들기 전에 꺼내 보세요 🌱\n\n📰 더 많은 기사와 놀이판은 프로필 링크에서 무료로 보고 바로 인쇄할 수 있어요!\n자료: 뉴스탭 · 철원 두루미 먹이 지원","tags":"#글이랑아이랑 #어린이신문 #유아문해력 #두루미 #읽어주는릴스","asset":"reel-durumi","note":""},{"id":"8","order":7,"issueId":"3","issueLabel":"제3호","sectionId":"3-1","sectionTitle":"세상이랑 · 어린이집 지붕에 누구 발자국이 있을까?","title":"제3호 · 수상한 도시의 이웃들 카드뉴스 (7장)","type":"카드뉴스","status":"ready","date":"2027-01-04","time":"12:30","url":"","owner":"미정","caption":"어린이집 지붕에 누구 발자국이 있을까? 🐾\n\n고양이 도도와 모모를 따라 빌딩숲을 지나 습지까지!\n20분마다 낮과 밤이 바뀌는 경기북부어린이박물관 《수상한 도시의 이웃들》 전시 이야기를 아이랑 가볍게 읽어 보세요.\n\n❓ 오늘의 질문: 우리 동네에는 어떤 동물 이웃이 살고 있을까?\n저장해 두고 천천히 꺼내 보세요 🌱\n📰 더 많은 기사와 놀이판은 프로필 링크에서 무료로 보고 바로 인쇄할 수 있어요!\n\n자료: 경기북부어린이박물관 · 얼리어답터신문","tags":"#글이랑아이랑 #어린이신문 #유아문해력 #경기북부어린이박물관 #아이와가볼만한곳","asset":"card-susan","note":""},{"id":"9","order":8,"issueId":"3","issueLabel":"제3호","sectionId":"3-1","sectionTitle":"세상이랑 · 어린이집 지붕에 누구 발자국이 있을까?","title":"제3호 · 수상한 도시의 이웃들 읽어주는 릴스 (58.9초)","type":"릴스","status":"ready","date":"2027-01-05","time":"12:30","url":"","owner":"미정","caption":"어린이집 지붕에 누구 발자국이 있을까요? 🐾\n바쁠 땐 아이에게 이 릴스를 틀어 주고, 한 줄씩 눈으로 따라 읽게 해 주세요!\n\n파란 지붕에 콕콕 찍힌 고양이 발자국과 비둘기 흔적, 20분마다 낮이 됐다가 밤이 되는 《수상한 도시의 이웃들》 전시 이야기를 차분한 목소리로 들려드려요.\n❓ 오늘의 질문: 발자국만 보고 어떤 동물인지 맞힐 수 있어?\n저장해 두고 잠들기 전에 꺼내 보세요 🌱\n\n📰 더 많은 기사와 놀이판은 프로필 링크에서 무료로 보고 바로 인쇄할 수 있어요!\n자료: 경기북부어린이박물관 · 얼리어답터신문","tags":"#글이랑아이랑 #어린이신문 #유아문해력 #경기북부어린이박물관 #읽어주는릴스","asset":"reel-susan","note":""},{"id":"10","order":9,"issueId":"4","issueLabel":"제4호","sectionId":"4-1","sectionTitle":"세상이랑 · 2026년 마지막 밤, 보신각 종을 누가 울릴까요?","title":"제4호 · 보신각 카드뉴스 (7장)","type":"카드뉴스","status":"ready","date":"2027-01-03","time":"","url":"","owner":"미정","caption":"2026년 마지막 밤, 보신각 종을 누가 울렸을까요? 🔔\n\n열일곱 명의 시민 대표가 서른세 번 제야의 종을 울리며 2027년을 맞이했어요.\n보신각 바깥에 나타난 새해 상징 ‘붉은 양’ 이야기까지, 카드로 쉽게 읽어 보세요.\n\n❓ 오늘의 질문: 종이 서른세 번 울리는 동안, 어떤 소원을 빌고 싶어?\n저장해 두고 천천히 꺼내 보세요 🌱\n📰 더 많은 기사와 놀이판은 프로필 링크에서 무료로 보고 바로 인쇄할 수 있어요!\n\n자료: 서울특별시 · 뉴스1 · 경향신문","tags":"#글이랑아이랑 #어린이신문 #유아문해력 #제야의종 #붉은양의해","asset":"card-bosingak","note":"[[slot:오전/점심]]"},{"id":"11","order":10,"issueId":"4","issueLabel":"제4호","sectionId":"4-1","sectionTitle":"세상이랑 · 2026년 마지막 밤, 보신각 종을 누가 울릴까요?","title":"제4호 · 보신각 읽어주는 릴스 (59.6초)","type":"릴스","status":"ready","date":"2027-01-03","time":"21:00","url":"","owner":"미정","caption":"12월 31일 밤, 보신각 종은 몇 번 울렸을까요? 🔔\n바쁠 땐 아이에게 이 릴스를 틀어 주고, 한 줄씩 눈으로 따라 읽게 해 주세요!\n\n밤 11시 15분 보신각 타종 행사와 열일곱 명의 시민 대표, 서른세 번 울린 종소리 이야기를 차분한 목소리로 들려드려요.\n❓ 오늘의 질문: 올해 우리 가족 소원은 뭐야?\n저장해 두고 잠들기 전에 꺼내 보세요 🌱\n\n📰 더 많은 기사와 놀이판은 프로필 링크에서 무료로 보고 바로 인쇄할 수 있어요!\n자료: 서울특별시 · 경향신문","tags":"#글이랑아이랑 #어린이신문 #유아문해력 #제야의종 #읽어주는릴스","asset":"reel-bosingak","note":""},{"id":"12","order":11,"issueId":"5","issueLabel":"제5호","sectionId":"5-1","sectionTitle":"세상이랑 · 새해 첫 해는 어디에서 먼저 뜰까요?","title":"제5호 · 새해첫해 카드뉴스 (7장)","type":"카드뉴스","status":"posted","date":"2027-01-02","time":"","url":"https://www.instagram.com/p/DhrOQxnksuH/","owner":"미정","caption":"새해 첫 해는 어디에서 먼저 떴을까요? 🌅\n\n1월 1일, 우리나라에서 새해 첫 해가 가장 먼저 뜬 곳은 독도예요. 오전 7시 26분이었지요.\n울산 간절곶 7시 31분, 부산 7시 32분, 서울 7시 47분, 인천 7시 48분.\n독도와 인천은 딱 22분 차이! 같은 아침인데 해 뜨는 시간이 다르다니 신기하죠?\n\n❓ 오늘의 질문: 우리 집에서는 해가 몇 시쯤 뜨는 것 같아?\n저장해 두고 천천히 꺼내 보세요 🌱\n아빠·할머니께도 보내 주세요 👨‍👩‍👧\n📰 더 많은 기사와 놀이판은 프로필 링크에서 무료로 보고 바로 인쇄할 수 있어요!\n\n자료: 한국천문연구원 · 조선비즈(2026. 12. 28.)","tags":"#글이랑아이랑 #어린이신문 #유아문해력 #새해일출 #해돋이","asset":"card-newyear","note":"[[slot:오전/점심]]"},{"id":"13","order":12,"issueId":"5","issueLabel":"제5호","sectionId":"5-1","sectionTitle":"세상이랑 · 새해 첫 해는 어디에서 먼저 뜰까요?","title":"제5호 · 새해첫해 읽어주는 릴스 (66.4초)","type":"릴스","status":"ready","date":"2027-01-02","time":"21:00","url":"","owner":"미정","caption":"새해 첫 해는 어디에서 먼저 떴을까요? 🌅\n바쁠 땐 아이에게 이 릴스를 틀어 주고, 한 줄씩 눈으로 따라 읽게 해 주세요!\n\n독도 7시 26분부터 인천 7시 48분까지, 새해 첫 일출 시각 이야기를 차분한 목소리로 들려드려요.\n❓ 오늘의 질문: 내일 아침, 해 뜨는 걸 같이 볼까?\n저장해 두고 아침에 아이와 함께 들어 보세요 🌱\n\n📰 더 많은 기사와 놀이판은 프로필 링크에서 무료로 보고 바로 인쇄할 수 있어요!\n자료: 한국천문연구원 · 조선비즈(2026. 12. 28.)","tags":"#글이랑아이랑 #어린이신문 #유아문해력 #새해일출 #읽어주는릴스","asset":"reel-newyear","note":""},{"id":"14","order":13,"issueId":"","issueLabel":"계정 소개","sectionId":"","sectionTitle":"","title":"계정 소개 · 읽어주는 소개 릴스 (38.5초)","type":"릴스","status":"posted","date":"2027-01-01","time":"15:34","url":"https://www.instagram.com/reel/DhpKqZTyUpy/","owner":"미정","caption":"하루 5분, 워킹맘 쌍둥이 엄마가 만든 무료 어린이신문 📰\n다섯 살부터 여덟 살까지, 아이와 하루 5분 한 장이면 충분해요!\n\n✔ 눈으로 넘기는 카드뉴스\n✔ 귀에 쏙쏙 들어오는 기사 낭독 릴스\n✔ 폰으로 보거나 A4로 인쇄하는 놀이판\n✔ 신문과 놀이판은 프로필 링크에서 무료 PDF로!\n\n📰 더 많은 기사와 놀이판은 프로필 링크에서 무료로 보고 바로 인쇄할 수 있어요!\n📌 저장해 두고 오늘부터 아이와 한 장씩 꺼내 보세요 🌱","tags":"#글이랑아이랑 #어린이신문 #유아문해력 #5세 #6세 #7세 #8세 #초등문해력 #무료신문 #하루한장 #쌍둥이육아 #워킹맘육아","asset":"reel-intro","note":"보드에 저장된 초안 캡션 — 실제 게시할 때 쓴 최종 캡션과 다를 수 있어요."},{"id":"4","order":null,"issueId":"1","issueLabel":"제1호","sectionId":"1-2","sectionTitle":"이웃이랑 · 빨간 자선냄비에 뭘 넣지?","title":"제1호 · 자선냄비 카드뉴스 (7장)","type":"카드뉴스","status":"reserve","date":"","time":"","url":"","owner":"예니 대표님","caption":"겨울 거리에서 들리는 종소리 🔔\n빨간 냄비 속 작은 동전이 모여 누군가의 따뜻한 밥과 이불이 돼요.\n\n티끌 모아 태산처럼, 오늘 아이와 나눔 이야기 한 줄 읽어 보세요.\n📄 PDF는 프로필 링크에서 바로 받아가세요!","tags":"#글이랑아이랑 #자선냄비 #티끌모아태산 #유아문해력 #어린이신문 #5세 #6세 #7세 #8세 #책육아","asset":"card-jaseonnaembi","note":"연말 소재 · 올해 12월 보관(v5)"},{"id":"15","order":14,"issueId":"6","issueLabel":"제6호","sectionId":"6-1","sectionTitle":"세상이랑 · 별똥별이 지면 별이 하나 줄까?","title":"제6호 · 별똥별 카드뉴스 (7장)","type":"카드뉴스","status":"ready","date":"2027-01-05","time":"21:00","url":"","owner":"미정","caption":"별똥별이 지면 별이 하나 줄까요? 🌠\n\n사분의자리 유성우는 1월 4일 새벽에 볼 수 있을 거라고 예측했어요.\n별똥별의 정체는 별이 아니라, 우주 먼지가 지구 공기와 부딪히며 빛나는 모습이랍니다.\n그래서 별은 줄지 않아요. 스페인의 새해 포도 열두 알 이야기도 함께 읽어 보세요 🍇\n\n❓ 오늘의 질문: 별똥별을 세어 본 적 있어? 몇 개까지 셀 수 있을까?\n저장해 두고 천천히 꺼내 보세요 🌱\n아빠·할머니께도 보내 주세요 👨‍👩‍👧\n📰 더 많은 기사와 놀이판은 프로필 링크에서 무료로 보고 바로 인쇄할 수 있어요!\n\n자료: 한국천문연구원","tags":"#글이랑아이랑 #어린이신문 #유아문해력 #별똥별 #유성우","asset":"card-stardust","note":""},{"id":"16","order":15,"issueId":"6","issueLabel":"제6호","sectionId":"6-1","sectionTitle":"세상이랑 · 별똥별이 지면 별이 하나 줄까?","title":"제6호 · 별똥별 읽어주는 릴스","type":"릴스","status":"ready","date":"2027-01-04","time":"10:00","url":"","owner":"미정","caption":"별똥별이 지면, 하늘의 별이 하나 줄어들까요? 🌠\n바쁠 땐 아이에게 이 릴스를 틀어 주고, 한 줄씩 눈으로 따라 읽게 해 주세요!\n\n사분의자리 유성우는 1월 4일 새벽에 볼 수 있을 거라고 예측했어요. 별똥별은 별이 아니라, 작은 먼지가 지구 공기와 부딪혀 빛나는 거예요.\n❓ 오늘의 질문: 별똥별을 보면 어떤 소원을 빌고 싶어?\n저장해 두고 잠들기 전에 꺼내 보세요 🌱\n\n📰 더 많은 기사와 놀이판은 프로필 링크에서 무료로 보고 바로 인쇄할 수 있어요!\n자료: 한국천문연구원","tags":"#글이랑아이랑 #어린이신문 #유아문해력 #별똥별 #읽어주는릴스","asset":"reel-stardust","note":""}],"totals":{"issues":6,"posts":16,"ready":10,"posted":4,"reserve":2}};
 var DEFAULT_STATUS = {
   updatedAt:'2027-01-01T19:00:00+09:00',
   newspaperCount:5, instaPosted:2, instaReady:11, reserveCount:1, reserveLabel:'자선냄비',
@@ -1398,7 +1468,8 @@ function fmtDate(iso){
 }
 function fmtMD(date){
   var p = String(date || '').split('-');
-  return p.length === 3 ? p[1] + '.' + p[2] : String(date || '');
+  if (p.length === 3 && !isNaN(Number(p[1])) && !isNaN(Number(p[2]))) return Number(p[1]) + '/' + Number(p[2]);
+  return String(date || '');
 }
 function fmtShortDT(date, time){
   if (!date) return time || '';
@@ -1475,6 +1546,8 @@ var state = {
   issueEdit: null,
   extraDraft: null,
   openItem: null,
+  openIssue: null,
+  reserveOpen: false,
   editingPostId: null,
   autoNextBusy: false,
   personId: null,
@@ -2233,16 +2306,31 @@ function schedCellForItem(it){
   var time = (it.status === 'posted' || it.status === 'ready') ? itemWhenText(it) : '';
   return { text:text, cls:cls, time:time, id:it.id };
 }
+function issueDisplayKey(iss){
+  var vs = (iss && iss.viewerStatus) || 'none';
+  if (vs === 'published') return 'published';
+  if (vs === 'waiting' || vs === 'scheduled') return 'waiting';
+  return 'produce';
+}
+function issueStatusInfo(iss){
+  var k = issueDisplayKey(iss);
+  if (k === 'published') return { key:'published', label:'발행완료', cls:'is-done' };
+  if (k === 'waiting') return { key:'waiting', label:'발행대기', cls:'is-wait' };
+  return { key:'produce', label:'제작중', cls:'is-progress' };
+}
+function issueWhenText(iss){
+  return fmtShortDT(iss && iss.viewerDate, iss && iss.viewerTime) || fmtMD(iss && iss.date);
+}
 function viewerCellForIssue(iss){
   var vs = iss.viewerStatus || 'none';
   if (VIEWER_LABEL[vs]) {
-    return { text:VIEWER_LABEL[vs], cls: vs === 'published' ? 'is-done' : 'is-wait', time: fmtShortDT(iss.viewerDate, iss.viewerTime), href: vs === 'published' ? (iss.viewerUrl || '') : '' };
+    return { text:VIEWER_LABEL[vs], cls: vs === 'published' ? 'is-done' : 'is-wait', time: fmtShortDT(iss.viewerDate, iss.viewerTime), href:'', issueId: iss.id };
   }
   var stg = issueStage(iss);
   if (stg === 'produce' || stg === 'review' || stg === 'approve') {
-    return { text:'대기/제작중', cls:'is-progress', time:'', href:'' };
+    return { text:'제작중', cls:'is-progress', time: fmtShortDT(iss.viewerDate, iss.viewerTime), href:'', issueId: iss.id };
   }
-  return { text:'-', cls:'is-none', time:'', href:'' };
+  return { text:'-', cls:'is-none', time:'', href:'', issueId: iss.id };
 }
 function scheduleRows(){
   var rows = [];
@@ -2293,6 +2381,7 @@ function schedCellHtml(label, cell){
   if (!cell || cell.text === '-') return '<td class="sched-cell"><span class="sched-cell-off" aria-label="' + esc(label) + ' 없음">-</span></td>';
   var inner = '<span class="sb ' + cell.cls + '">' + esc(cell.text) + '</span><span class="sched-time">' + esc(cell.time || '') + '</span>';
   var aria = esc(label + ' ' + cell.text + (cell.time ? ' ' + cell.time : ''));
+  if (cell.issueId) return '<td class="sched-cell"><button type="button" class="sched-cell-btn" data-goto-issue="' + esc(cell.issueId) + '" aria-label="' + aria + '">' + inner + '</button></td>';
   if (cell.href) return '<td class="sched-cell"><a class="sched-cell-btn" href="' + esc(cell.href) + '" target="_blank" rel="noopener" aria-label="' + aria + '">' + inner + '</a></td>';
   if (cell.id) return '<td class="sched-cell"><button type="button" class="sched-cell-btn" data-goto-item="' + esc(cell.id) + '" aria-label="' + aria + '">' + inner + '</button></td>';
   return '<td class="sched-cell"><span class="sched-cell-btn" aria-label="' + aria + '">' + inner + '</span></td>';
@@ -2316,17 +2405,36 @@ function renderSchedTable(){
   $('#schedTableWrap').innerHTML = html;
 }
 
-/* ================= 일정·게시물: 필터 & 카드 목록 ================= */
+/* ================= 일정·게시물: 섹션 분류 (신문 · 카드뉴스 · 릴스 · 예비/폐기) ================= */
+var RESERVE_WORD_RE = /폐기|보관|보류/;
+function itemIsReserve(it){
+  if (!it) return false;
+  if (it.status === 'reserve') return true;
+  if (itemExtraCategory(it) === 'reserve') return true;
+  return RESERVE_WORD_RE.test(String(it.note || '') + ' ' + String(it.title || ''));
+}
+function reserveLabel(it){
+  var txt = String(it && it.note || '') + ' ' + String(it && it.title || '');
+  if (/폐기/.test(txt)) return '폐기';
+  if (/보관/.test(txt)) return '보관';
+  if (/보류/.test(txt)) return '보류';
+  return '예비';
+}
+function isRegularInstaItem(it){
+  return !!it && itemExtraCategory(it) === '' && !itemIsReserve(it);
+}
+/* 카드뉴스·릴스 섹션 전용 풀 (예비·폐기·추가 콘텐츠 제외, 숨긴 호차 제외) */
 function schedPoolItems(){
   var hide = hiddenIssueIds();
-  return state.items.filter(function(p){ return !(hide[String(p.issueId)] && !itemExtraCategory(p)); });
+  return state.items.filter(function(p){ return isRegularInstaItem(p) && !hide[String(p.issueId)]; });
 }
 function renderSchedFilters(){
   var pool = schedPoolItems();
-  var c = { ready:0, posted:0, reserve:0 };
+  var c = { ready:0, posted:0 };
   pool.forEach(function(p){ if (c[p.status] != null) c[p.status]++; });
   var sf = state.schedFilter.status;
-  var statusChips = [ ['전체', pool.length, '전체'], ['ready', c.ready, '게시대기'], ['posted', c.posted, '게시 완료'], ['reserve', c.reserve, '예비'] ];
+  if (['전체','ready','posted'].indexOf(sf) < 0) { sf = '전체'; state.schedFilter.status = '전체'; }
+  var statusChips = [ ['전체', pool.length, '전체'], ['ready', c.ready, '게시대기'], ['posted', c.posted, '게시 완료'] ];
   $('#postStatusFilter').innerHTML = statusChips.map(function(x){
     var val = x[0];
     return '<button type="button" class="fchip" data-status="' + esc(val) + '" aria-pressed="' + (sf === val ? 'true' : 'false') + '">' + esc(x[2]) + ' (' + x[1] + ')</button>';
@@ -2339,6 +2447,218 @@ function renderSchedFilters(){
     var val = x[0];
     return '<button type="button" class="fchip" data-stage="' + esc(val) + '" aria-pressed="' + (st === val ? 'true' : 'false') + '">' + esc(x[1]) + ' (' + x[2] + ')</button>';
   }).join('');
+}
+
+/* ---------- 📰 신문 섹션 ---------- */
+function issueSortOrder(a, b){
+  var pa = a.viewerStatus === 'published' ? 1 : 0, pb = b.viewerStatus === 'published' ? 1 : 0;
+  if (pa !== pb) return pa - pb;
+  var da = String(a.viewerDate || '') + ' ' + String(a.viewerTime || '');
+  var db = String(b.viewerDate || '') + ' ' + String(b.viewerTime || '');
+  if (da !== db) return pa ? (da > db ? -1 : 1) : (da < db ? -1 : 1);
+  return (Number(a.no) || 0) - (Number(b.no) || 0);
+}
+function visibleIssueList(){
+  var hide = hiddenIssueIds();
+  return state.issues.filter(function(iss){ return !hide[String(iss.id)]; }).sort(issueSortOrder);
+}
+function issueDriveInfo(url){
+  var u = String(url || '').trim();
+  if (!u) return null;
+  var m = u.match(/\/file\/d\/([A-Za-z0-9_-]{10,})/) || u.match(/[?&]id=([A-Za-z0-9_-]{10,})/);
+  if (m) return { kind:'file', id:m[1] };
+  m = u.match(/\/folders\/([A-Za-z0-9_-]{10,})/);
+  if (m) return { kind:'folder', id:m[1] };
+  if (/^https?:\/\//i.test(u)) return { kind:'link', url:u };
+  return null;
+}
+function issueFileRowHtml(iss){
+  var d = issueDriveInfo(iss.downloadUrl);
+  var out = '<div class="pl-file-row">';
+  if (d && d.kind === 'file') {
+    out += '<a class="pl-file-dl" href="' + esc(driveDownloadUrl(d.id)) + '" target="_blank" rel="noopener" download aria-label="' + esc('제' + iss.no + '호 신문 PDF 바로 받기') + '">📥 PDF 바로 받기</a>' +
+           '<a class="pl-file-drive" href="' + esc(driveViewUrl(d.id)) + '" target="_blank" rel="noopener" aria-label="' + esc('제' + iss.no + '호 신문 PDF 드라이브에서 열기') + '">📂 드라이브 열기</a>';
+  } else if (d && (d.kind === 'folder' || d.kind === 'link')) {
+    out += '<a class="pl-file-drive" href="' + esc(d.kind === 'folder' ? iss.downloadUrl : d.url) + '" target="_blank" rel="noopener" aria-label="' + esc('제' + iss.no + '호 신문 드라이브에서 열기') + '">📂 드라이브 열기</a>';
+  } else {
+    out += '<span class="pl-file-dl is-disabled" aria-disabled="true" title="드라이브에 올라간 파일이 없어요">📥 PDF 없음</span>';
+  }
+  if (iss.viewerStatus === 'published' && iss.viewerUrl) {
+    out += '<a class="pl-file-viewer" href="' + esc(iss.viewerUrl) + '" target="_blank" rel="noopener">웹 뷰어 열기 ↗</a>';
+  }
+  out += '</div>';
+  return out;
+}
+function newsBodyHtml(iss){
+  var cur = issueDisplayKey(iss);
+  var segs = [ ['produce','제작중'], ['waiting','발행대기'], ['published','발행완료'] ].map(function(x){
+    return '<button type="button" class="seg-btn' + (cur === x[0] ? ' active' : '') + '" data-issue-status="' + x[0] + '" data-issue-id="' + esc(iss.id) + '" aria-pressed="' + (cur === x[0] ? 'true' : 'false') + '">' + esc(x[1]) + '</button>';
+  }).join('');
+  var memoClean = stripMeta(iss.memo);
+  return '<div class="pl-body" id="news-body-' + esc(iss.id) + '">' +
+    (memoClean ? '<p class="pl-note news-memo">📝 ' + esc(memoClean) + '</p>' : '') +
+    '<div class="pl-edit news-edit">' +
+      '<div class="field"><label class="field-label">진행 상태 <span>(누르면 바로 저장)</span></label>' +
+        '<div class="seg news-seg" role="group" aria-label="신문 진행 상태">' + segs + '</div></div>' +
+      '<div class="pl-dt-row">' +
+        '<div class="field"><label class="field-label" for="news-date-' + esc(iss.id) + '">발행 예정 날짜</label><input class="inp pl-date" id="news-date-' + esc(iss.id) + '" type="date" value="' + esc(iss.viewerDate || '') + '"></div>' +
+        '<div class="field"><label class="field-label" for="news-time-' + esc(iss.id) + '">발행 예정 시각</label><input class="inp pl-time" id="news-time-' + esc(iss.id) + '" type="time" value="' + esc(iss.viewerTime || '') + '"></div>' +
+      '</div>' +
+      '<p class="form-error pl-error news-error" id="news-error-' + esc(iss.id) + '" role="alert" hidden></p>' +
+      '<div class="pl-actions">' +
+        '<button type="button" class="btn-primary pl-save" data-save-issue-dt="' + esc(iss.id) + '">발행 일시 저장</button>' +
+      '</div>' +
+    '</div>' +
+    issueFileRowHtml(iss) +
+  '</div>';
+}
+function newsCardHtml(iss){
+  var open = String(state.openIssue) === String(iss.id);
+  var info = issueStatusInfo(iss);
+  var when = issueWhenText(iss);
+  var stg = issueStage(iss);
+  var stgInfo = stageInfo(stg) || STAGES[0];
+  return '<article class="pl-card news-card' + (open ? ' is-open' : '') + '" id="news-card-' + esc(iss.id) + '" data-issue="' + esc(iss.id) + '">' +
+    '<button type="button" class="pl-head" data-toggle-issue="' + esc(iss.id) + '" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="news-body-' + esc(iss.id) + '">' +
+      '<span class="pl-order news-ico" aria-hidden="true">📰</span>' +
+      '<span class="pl-main">' +
+        '<span class="pl-title">' + esc(iss.title || ('제' + iss.no + '호')) + '</span>' +
+        '<span class="pl-meta"><span class="pl-type news">신문</span><span class="dotsep">·</span><span class="pl-issue-no">제' + esc(iss.no) + '호</span>' +
+          (when ? '<span class="dotsep">·</span><span class="pl-when">' + esc(when) + '</span>' : '') +
+          '<span class="pl-stage-badge" data-stage="' + esc(stg) + '">' + esc(stgInfo.label) + '</span></span>' +
+      '</span>' +
+      '<span class="pl-side"><span class="sb ' + info.cls + '">' + esc(info.label) + '</span><span class="pl-chev" aria-hidden="true">' + (open ? '▴' : '▾') + '</span></span>' +
+    '</button>' +
+    (open ? newsBodyHtml(iss) : '') +
+  '</article>';
+}
+function renderNewsSection(){
+  var list = visibleIssueList();
+  var el = document.getElementById('newsList');
+  if (el) el.innerHTML = list.map(newsCardHtml).join('');
+  var empty = document.getElementById('newsEmpty');
+  if (empty) { empty.hidden = list.length > 0; empty.textContent = state.issues.length ? '표시할 신문 호차가 없어요.' : '아직 등록된 신문 호차가 없어요.'; }
+  var cnt = document.getElementById('newsCount');
+  if (cnt) {
+    var w = 0, d = 0, p = 0;
+    list.forEach(function(iss){
+      var k = issueDisplayKey(iss);
+      if (k === 'published') d++; else if (k === 'waiting') w++; else p++;
+    });
+    var parts = [];
+    if (w) parts.push('발행대기 ' + w);
+    if (p) parts.push('제작중 ' + p);
+    if (d) parts.push('발행완료 ' + d);
+    cnt.textContent = parts.join(' · ') || '호차 없음';
+  }
+}
+function openIssueFromSchedule(id){
+  var iss = findIssue(id); if (!iss) return;
+  var hide = hiddenIssueIds();
+  if (hide[String(iss.id)]) { state.hideDoneIssues = false; try { localStorage.setItem(K.hideDone, '0'); } catch(e){} }
+  state.openIssue = String(iss.id);
+  renderScheduleAll();
+  setTimeout(function(){
+    var card = document.getElementById('news-card-' + id);
+    if (card) card.scrollIntoView({ behavior:'smooth', block:'center' });
+  }, 80);
+}
+function setIssueQuickStatus(id, key){
+  if (state.busy) return;
+  var iss = findIssue(id); if (!iss) return;
+  var map = {
+    produce:  { stage:'produce', vs:'none',      label:'제작중' },
+    waiting:  { stage:'ready',   vs:'waiting',   label:'발행대기' },
+    published:{ stage:'done',    vs:'published', label:'발행완료' }
+  };
+  var m = map[key]; if (!m) return;
+  var owner = autoOwnerFor('신문', m.stage);
+  var memo = withMeta(iss.memo, { stage:m.stage, owner:owner });
+  var vd = iss.viewerDate || '', vt = iss.viewerTime || '';
+  if (key === 'published') {
+    if (!vd) { var dp = kstParts(new Date()); vd = dp.year + '-' + dp.month + '-' + dp.day; }
+    if (!vt) { var cp = kstClockParts(new Date()); vt = cp.hour + ':' + cp.minute; }
+  }
+  var vurl = iss.viewerUrl || (VIEWER + '#issue-' + iss.id);
+  if (issueDisplayKey(iss) === key && iss.viewerStatus === m.vs && iss.viewerDate === vd && iss.viewerTime === vt && issueStage(iss) === m.stage) return;
+  var no = iss.no;
+  if (isRemote()) {
+    state.busy = true;
+    apiPostTo(state.apiUrl, { action:'updateIssue', id:iss.id, memo:memo, viewerStatus:m.vs, viewerDate:vd, viewerTime:vt, viewerUrl:vurl }).then(function(){ return refreshRemote(); }).then(function(){
+      state.busy = false;
+      renderScheduleAll();
+      toast('제' + no + '호 → ' + m.label + '로 저장했어요');
+    }).catch(function(err){
+      state.busy = false;
+      renderScheduleAll();
+      toast('상태를 바꾸지 못했어요: ' + apiErrText(err));
+    });
+    return;
+  }
+  iss.memo = memo; iss.viewerStatus = m.vs; iss.viewerDate = vd; iss.viewerTime = vt; iss.viewerUrl = vurl;
+  saveIssueLocal(iss);
+  renderScheduleAll();
+  toast('제' + no + '호 → ' + m.label + '로 저장했어요');
+}
+function saveIssueDateTime(id){
+  if (state.busy) return;
+  var iss = findIssue(id); if (!iss) return;
+  var dateInp = document.getElementById('news-date-' + id);
+  var timeInp = document.getElementById('news-time-' + id);
+  var errEl = document.getElementById('news-error-' + id);
+  function showErr(msg){ if (errEl) { errEl.textContent = msg; errEl.hidden = !msg; } }
+  var date = dateInp ? dateInp.value.trim() : '';
+  var time = timeInp ? timeInp.value.trim() : '';
+  if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) return showErr('발행 예정 날짜는 YYYY-MM-DD 형식으로 넣어 주세요.');
+  if (time && !/^\d{2}:\d{2}$/.test(fmtTime(time))) return showErr('발행 예정 시각은 HH:MM 형식으로 넣어 주세요.');
+  showErr('');
+  var ftime = fmtTime(time);
+  if (iss.viewerDate === date && iss.viewerTime === ftime) { toast('이미 저장된 일시예요'); return; }
+  if (isRemote()) {
+    state.busy = true;
+    var btn = document.querySelector('[data-save-issue-dt="' + id + '"]');
+    if (btn) { btn.disabled = true; btn.textContent = '저장 중…'; }
+    apiPostTo(state.apiUrl, { action:'updateIssue', id:iss.id, viewerDate:date, viewerTime:ftime }).then(function(){ return refreshRemote(); }).then(function(){
+      state.busy = false;
+      renderScheduleAll();
+      toast('제' + iss.no + '호 발행 예정 일시를 저장했어요');
+    }).catch(function(err){
+      state.busy = false;
+      renderScheduleAll();
+      var e2 = document.getElementById('news-error-' + id);
+      if (e2) { e2.textContent = '저장하지 못했어요: ' + apiErrText(err); e2.hidden = false; }
+      toast('저장하지 못했어요');
+    });
+    return;
+  }
+  iss.viewerDate = date; iss.viewerTime = ftime;
+  saveIssueLocal(iss);
+  renderScheduleAll();
+  toast('제' + iss.no + '호 발행 예정 일시를 저장했어요');
+}
+
+/* ---------- 🗂️ 예비 · 폐기 콘텐츠 섹션 ---------- */
+function reserveItems(){
+  return state.items.filter(itemIsReserve).sort(function(a, b){
+    var oa = a.order == null ? 9999 : Number(a.order), ob = b.order == null ? 9999 : Number(b.order);
+    if (oa !== ob) return oa - ob;
+    return String(a.id).localeCompare(String(b.id));
+  });
+}
+function renderReserveSection(){
+  var list = reserveItems();
+  var el = document.getElementById('reserveList');
+  if (el) el.innerHTML = list.map(itemCardHtml).join('');
+  var empty = document.getElementById('reserveEmpty');
+  if (empty) empty.hidden = list.length > 0;
+  var cnt = document.getElementById('reserveCount');
+  if (cnt) cnt.textContent = '예비 · 폐기 ' + list.length + '건';
+  var tg = document.getElementById('reserveToggle');
+  var body = document.getElementById('reserveBody');
+  var arrow = document.getElementById('reserveArrow');
+  if (tg) tg.setAttribute('aria-expanded', state.reserveOpen ? 'true' : 'false');
+  if (body) body.hidden = !state.reserveOpen;
+  if (arrow) arrow.textContent = state.reserveOpen ? '▾' : '▸';
 }
 /* 정렬용 시각: HH:MM 우선, 없으면 [[slot:...]]을 시각으로 취급(오전/점심 = 10~12시 사이) */
 function slotSortTime(slot){
@@ -2377,11 +2697,10 @@ function itemSort(a, b){
   }
   return (a.order == null ? 9999 : a.order) - (b.order == null ? 9999 : b.order);
 }
-function filteredItems(){
+function filteredItems(kind){
   var f = state.schedFilter;
-  var hide = hiddenIssueIds();
-  return state.items.filter(function(p){
-    if (hide[String(p.issueId)] && !itemExtraCategory(p)) return false;
+  return schedPoolItems().filter(function(p){
+    if (kind && kindOfItem(p) !== kind) return false;
     if (f.stage && f.stage !== '전체' && itemStage(p) !== f.stage) return false;
     if (f.status !== '전체' && p.status !== f.status) return false;
     if (f.owner !== '전체' && itemOwner(p) !== f.owner) return false;
@@ -2439,7 +2758,8 @@ function itemFileRowHtml(p){
 }
 function itemCardHtml(p){
   var open = state.openItem === p.id;
-  var stText = ITEM_STATUS[p.status] || p.status;
+  var isRes = itemIsReserve(p);
+  var stText = isRes ? reserveLabel(p) : (ITEM_STATUS[p.status] || p.status);
   var cls = p.status === 'posted' ? 'is-done' : p.status === 'ready' ? 'is-wait' : 'is-none';
   var issueLab = p.issueLabel || (p.issueId ? '제' + p.issueId + '호' : '계정 소개');
   var when = itemWhenText(p);
@@ -2451,7 +2771,7 @@ function itemCardHtml(p){
         '<span class="pl-title">' + esc(p.title) + '</span>' +
         '<span class="pl-meta"><span class="pl-type">' + esc(p.type) + '</span><span class="dotsep">·</span><span>' + esc(issueLab) + '</span>' +
           (when ? '<span class="dotsep">·</span><span class="pl-when">' + esc(when) + '</span>' : '') +
-          '<span class="pl-stage-badge" data-stage="' + esc(stg) + '">' + esc(stageInfo(stg).label) + '</span></span>' +
+          (isRes ? '' : '<span class="pl-stage-badge" data-stage="' + esc(stg) + '">' + esc(stageInfo(stg).label) + '</span>') + '</span>' +
       '</span>' +
       '<span class="pl-side"><span class="sb ' + cls + '">' + esc(stText) + '</span><span class="pl-chev" aria-hidden="true">' + (open ? '▴' : '▾') + '</span></span>' +
     '</button>' +
@@ -2503,18 +2823,39 @@ function renderSchedNote(){
     note.hidden = false;
   } else note.hidden = true;
 }
+function instaSectionCount(kind){
+  var r = 0, d = 0;
+  schedPoolItems().forEach(function(p){
+    if (kindOfItem(p) !== kind) return;
+    if (p.status === 'posted') d++; else if (p.status === 'ready') r++;
+  });
+  return '게시대기 ' + r + ' · 완료 ' + d;
+}
 function renderSchedList(){
-  var list = filteredItems();
-  $('#schedList').innerHTML = list.map(itemCardHtml).join('');
-  $('#schedEmpty').hidden = list.length > 0;
-  $('#schedEmptyText').textContent = state.items.length === 0 ? '게시물이 아직 없어요.' : '조건에 맞는 게시물이 없어요. 필터를 바꿔 보세요.';
+  var cards = filteredItems('카드뉴스');
+  var reels = filteredItems('릴스');
+  var cardEl = document.getElementById('cardList');
+  var reelEl = document.getElementById('reelList');
+  if (cardEl) cardEl.innerHTML = cards.map(itemCardHtml).join('');
+  if (reelEl) reelEl.innerHTML = reels.map(itemCardHtml).join('');
+  var cardEmpty = document.getElementById('cardEmpty');
+  if (cardEmpty) cardEmpty.hidden = cards.length > 0;
+  var reelEmpty = document.getElementById('reelEmpty');
+  if (reelEmpty) reelEmpty.hidden = reels.length > 0;
+  var filtered = (state.schedFilter.stage && state.schedFilter.stage !== '전체') || state.schedFilter.status !== '전체';
+  if (cardEmpty) cardEmpty.textContent = filtered ? '조건에 맞는 카드뉴스가 없어요. 필터를 바꿔 보세요.' : '표시할 카드뉴스가 없어요.';
+  if (reelEmpty) reelEmpty.textContent = filtered ? '조건에 맞는 릴스가 없어요. 필터를 바꿔 보세요.' : '표시할 릴스가 없어요.';
+  var cc = document.getElementById('cardCount'); if (cc) cc.textContent = instaSectionCount('카드뉴스');
+  var rc = document.getElementById('reelCount'); if (rc) rc.textContent = instaSectionCount('릴스');
   renderSchedNote();
 }
 function renderScheduleAll(){
   renderHideDoneToggle();
   renderSchedFilters();
   renderSchedTable();
+  renderNewsSection();
   renderSchedList();
+  renderReserveSection();
   renderExtraSection();
   renderStats();
   maybeAutoRegisterNextIssue();
@@ -2599,7 +2940,7 @@ function setStage(kind, id, newStage){
 
 /* ================= 🎬 추가 콘텐츠 일정표 ================= */
 function extraItems(){
-  return state.items.filter(function(it){ return !!itemExtraCategory(it); }).sort(function(a, b){
+  return state.items.filter(function(it){ return !!itemExtraCategory(it) && !itemIsReserve(it); }).sort(function(a, b){
     var ca = EXTRA_IDS.indexOf(itemExtraCategory(a)), cb = EXTRA_IDS.indexOf(itemExtraCategory(b));
     if (ca !== cb) return ca - cb;
     var oa = a.order == null ? 9999 : Number(a.order), ob = b.order == null ? 9999 : Number(b.order);
@@ -3262,10 +3603,19 @@ $('#zoneChips').addEventListener('click', function(e){
 });
 $('#statNewspaper').addEventListener('click', function(){ goScheduleWith('전체', '전체'); });
 $('#statInsta').addEventListener('click', function(){ goScheduleWith('전체', '전체'); });
-$('#statReserve').addEventListener('click', function(){ goScheduleWith('reserve', '전체'); });
+$('#statReserve').addEventListener('click', function(){ goScheduleReserve(); });
+function goScheduleReserve(){
+  state.schedFilter = { status:'전체', owner:'전체', stage:'전체' };
+  state.reserveOpen = true;
+  function jump(){ var el = document.getElementById('reserveSection'); if (el) el.scrollIntoView({ behavior:'smooth', block:'start' }); }
+  if (String(location.hash || '') === '#schedule') { showView('schedule'); setTimeout(jump, 80); }
+  else { location.hash = '#schedule'; setTimeout(jump, 280); }
+}
 
 /* ================= 일정·게시물 interactions ================= */
 $('#schedTableWrap').addEventListener('click', function(e){
+  var gi = e.target.closest('[data-goto-issue]');
+  if (gi) { e.preventDefault(); openIssueFromSchedule(gi.dataset.gotoIssue); return; }
   var g = e.target.closest('[data-goto-item]'); if (!g) return;
   if (g.tagName === 'A') return;
   e.preventDefault();
@@ -3286,7 +3636,22 @@ $('#schedFilterClear').addEventListener('click', function(){
   state.schedFilter = { status:'전체', owner:'전체', stage:'전체' };
   renderSchedFilters(); renderSchedList();
 });
-$('#schedList').addEventListener('click', function(e){
+$('#schedSections').addEventListener('click', function(e){
+  var ti = e.target.closest('[data-toggle-issue]');
+  if (ti) {
+    var iid = ti.dataset.toggleIssue;
+    state.openIssue = (String(state.openIssue) === String(iid)) ? null : String(iid);
+    renderNewsSection();
+    if (state.openIssue) {
+      var ncard = document.getElementById('news-card-' + iid);
+      if (ncard) ncard.scrollIntoView({ block:'nearest' });
+    }
+    return;
+  }
+  var isb = e.target.closest('[data-issue-status]');
+  if (isb) { setIssueQuickStatus(isb.dataset.issueId, isb.dataset.issueStatus); return; }
+  var sidt = e.target.closest('[data-save-issue-dt]');
+  if (sidt) { saveIssueDateTime(sidt.dataset.saveIssueDt); return; }
   var t = e.target.closest('[data-toggle-item]');
   if (t) {
     var id = t.dataset.toggleItem;
@@ -3325,7 +3690,7 @@ $('#schedList').addEventListener('click', function(e){
   var sv = e.target.closest('[data-save-item]');
   if (sv) { saveItemFromCard(sv.dataset.saveItem); return; }
 });
-$('#schedList').addEventListener('change', function(e){
+$('#schedSections').addEventListener('change', function(e){
   var sel = e.target.closest('select[data-edit-stage]'); if (!sel) return;
   syncItemEditorFromStage(sel.dataset.editStage);
 });
@@ -3335,6 +3700,10 @@ $('#hideDoneToggle').addEventListener('click', function(){
   state.hideDoneIssues = !state.hideDoneIssues;
   try { localStorage.setItem(K.hideDone, state.hideDoneIssues ? '1' : '0'); } catch(e){}
   renderScheduleAll();
+});
+$('#reserveToggle').addEventListener('click', function(){
+  state.reserveOpen = !state.reserveOpen;
+  renderReserveSection();
 });
 $('#extraFilter').addEventListener('click', function(e){
   var b = e.target.closest('[data-extra-cat]'); if (!b) return;
