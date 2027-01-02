@@ -108,51 +108,64 @@ a{color:inherit;}
   box-shadow:inset 0 0 0 1px rgba(122,84,52,.14);
 }
 .room-stage::after{
-  content:""; position:absolute; inset:0; z-index:2; pointer-events:none; border-radius:20px;
+  content:""; position:absolute; inset:0; z-index:40; pointer-events:none; border-radius:20px;
   box-shadow:inset 0 0 0 1px rgba(122,84,52,.12), inset 0 14px 28px -14px rgba(255,252,242,.9), inset 0 -18px 30px -22px rgba(90,58,28,.35);
 }
-.room-canvas{position:absolute; left:-4%; top:-4%; width:108%; height:108%;}
-.room-img{display:block; width:100%; height:100%; object-fit:cover; user-select:none; -webkit-user-drag:none; pointer-events:none;}
-
-/* pins — mini-room staff sprites */
-.pin{
-  position:absolute; left:var(--x); top:var(--y); z-index:6;
-  width:44px; min-width:44px; height:var(--hs, 15.5%); min-height:44px;
-  transform:translate(-50%,-100%);
-  padding:0; border:0; background:none; cursor:pointer;
-  -webkit-tap-highlight-color:transparent;
-  transition:height .22s cubic-bezier(.25,.9,.3,1);
-  font:inherit; color:inherit;
-}
-.pin.is-up{ height:var(--hu, 17.5%); z-index:8; }
-.pin .sprite{
-  position:absolute; left:50%; bottom:0; height:100%; width:auto; max-width:none;
-  transform:translateX(-50%); transform-origin:50% 100%;
-  pointer-events:none; user-select:none; -webkit-user-drag:none;
-  animation:breathe var(--dur,4.8s) ease-in-out infinite; animation-delay:var(--delay,0s);
-  filter:drop-shadow(0 2px 2px rgba(70,45,20,.2));
-  will-change:transform;
-}
-@keyframes breathe{
-  0%,100%{ transform:translateX(-50%) translateY(0) scale(1,1); }
-  50%{ transform:translateX(-50%) translateY(-1.2px) scale(1.014,.986); }
-}
-.pin.is-up .sprite{ animation:pop .5s cubic-bezier(.34,1.56,.64,1); }
-@keyframes pop{
-  0%{ transform:translateX(-50%) translateY(2px) scale(.9,.93); }
-  45%{ transform:translateX(-50%) translateY(-6px) scale(1.06,.97); }
-  70%{ transform:translateX(-50%) translateY(0) scale(.975,1.02); }
-  100%{ transform:translateX(-50%) translateY(0) scale(1,1); }
-}
-.motion-off .pin .sprite{ animation:none; }
-.motion-off .live-dot{ animation:none; }
-.pin .nametag{
-  position:absolute; left:50%; top:100%; transform:translate(-50%, 2px);
+/* v2 탑다운 오픈 오피스 — 캔버스 여백을 바짝 잘라 방이 스테이지에 꽉 차게 */
+.room-canvas{position:absolute; left:-5.5%; top:-5.5%; width:112.3%; height:112.3%;}
+.room-img{position:absolute; inset:0; z-index:0; display:block; width:100%; height:100%; object-fit:cover; user-select:none; -webkit-user-drag:none; pointer-events:none;}
+/* 책상 앞면(상판) 레이어 — 배경과 같은 픽셀이라 이음매 없이 캐릭터 하반신만 가려요 */
+.room-fg{position:absolute; inset:0; z-index:20; display:block; width:100%; height:100%; object-fit:cover; pointer-events:none; user-select:none; -webkit-user-drag:none;}
+/* 이름표 레이어 — 책상 앞면 위(z 30)에 떠서 앉아 있어도 이름이 가려지지 않아요 */
+.room-tags{position:absolute; inset:0; z-index:30; pointer-events:none;}
+.nametag{
+  position:absolute; left:0; top:0; transform:translate(-50%, 3px);
   display:inline-block; padding:2px 7px 2.5px; border-radius:999px; line-height:1.15;
   background:var(--pc); color:#FFFBF1; font-size:9px; font-weight:800; letter-spacing:-.01em;
   white-space:nowrap; box-shadow:0 2px 5px -2px rgba(50,30,10,.45), inset 0 1px 0 rgba(255,255,255,.22);
   pointer-events:none;
 }
+
+/* pins — top-down office staff sprites (책상 뒤 의자에 앉아 일하고, 가끔 일어나 산책) */
+.pin{
+  position:absolute; left:var(--x); top:var(--y); z-index:10;
+  width:35px; height:var(--hs, 17.38%);
+  transform:translate(-50%,-100%);
+  padding:0; border:0; background:none; cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  transition:height .24s cubic-bezier(.25,.9,.3,1);
+  font:inherit; color:inherit;
+  --flip:1;
+}
+.pin.is-up, .pin.is-std{ height:var(--hu, 20.31%); }
+.pin .sprite{
+  position:absolute; left:50%; bottom:0; height:100%; width:auto; max-width:none;
+  transform:translateX(-50%) scaleX(var(--flip,1)); transform-origin:50% 100%;
+  pointer-events:none; user-select:none; -webkit-user-drag:none;
+  animation:breathe var(--dur,4.8s) ease-in-out infinite; animation-delay:var(--delay,0s);
+  filter:drop-shadow(0 2px 2px rgba(70,45,20,.22));
+  will-change:transform;
+}
+@keyframes breathe{
+  0%,100%{ transform:translateX(-50%) scaleX(var(--flip,1)) translateY(0) scale(1,1); }
+  50%{ transform:translateX(-50%) scaleX(var(--flip,1)) translateY(-1.2px) scale(1.014,.986); }
+}
+@keyframes pop{
+  0%{ transform:translateX(-50%) scaleX(var(--flip,1)) translateY(2px) scale(.9,.93); }
+  45%{ transform:translateX(-50%) scaleX(var(--flip,1)) translateY(-6px) scale(1.06,.97); }
+  70%{ transform:translateX(-50%) scaleX(var(--flip,1)) translateY(0) scale(.975,1.02); }
+  100%{ transform:translateX(-50%) scaleX(var(--flip,1)) translateY(0) scale(1,1); }
+}
+@keyframes walkBob{
+  0%,100%{ transform:translateX(-50%) scaleX(var(--flip,1)) translateY(0) rotate(0deg); }
+  25%{ transform:translateX(-50%) scaleX(var(--flip,1)) translateY(-3.2%) rotate(-1.8deg); }
+  50%{ transform:translateX(-50%) scaleX(var(--flip,1)) translateY(0) rotate(0deg); }
+  75%{ transform:translateX(-50%) scaleX(var(--flip,1)) translateY(-3.2%) rotate(1.8deg); }
+}
+.pin.is-up .sprite{ animation:pop .5s cubic-bezier(.34,1.56,.64,1); }
+.pin.is-walk .sprite{ animation:walkBob .46s ease-in-out infinite; }
+.motion-off .pin .sprite{ animation:none; }
+.motion-off .live-dot{ animation:none; }
 .pin .say{
   position:absolute; left:50%; bottom:calc(100% + 3px); transform:translateX(-50%) translateY(4px) scale(.78);
   transform-origin:50% 100%; z-index:3;
@@ -554,12 +567,13 @@ textarea.inp{resize:vertical; min-height:96px; line-height:1.6;}
 @media (max-width:360px){
   .brand-text h1{font-size:14.5px;}
   .brand-text p{font-size:7.3px;}
-  .pin .nametag{font-size:8.5px; padding:1.5px 5.5px 2px;}
+  .nametag{font-size:8.5px; padding:1.5px 5.5px 2px;}
   .pin .say{font-size:9px; padding:3.5px 7px 4px;}
   .stat .val{font-size:14.5px;}
 }
 @media (prefers-reduced-motion:reduce){
   .pin .sprite{animation:none;}
+  .live-dot{animation:none;}
 }
 
 
@@ -802,7 +816,9 @@ textarea.inp{resize:vertical; min-height:96px; line-height:1.6;}
         </div>
         <div class="room-stage" id="roomStage">
           <div class="room-canvas" id="roomCanvas">
-            <img class="room-img" src="assets/hq-room.png" alt="싸이월드 감성 잡지사 편집실 — 2층 대표실·편집장실, 1층 비서실·운영 데스크·마케팅 라운지" width="1024" height="1024" draggable="false">
+            <img class="room-img" src="assets/hq-room-v2.png" alt="스튜디오 예니 탑다운 오픈 오피스 — 좌상단 대표실(예니 대표), 우상단 편집부 테이블(하루·루비), 좌하단 마케팅부 노트북 테이블(하리·두리), 우하단 라운지·카페" width="1024" height="1024" draggable="false">
+            <img class="room-fg" src="assets/hq-room-v2-fg.png" alt="" width="1024" height="1024" draggable="false" aria-hidden="true">
+            <div class="room-tags" id="roomTags" aria-hidden="true"></div>
           </div>
         </div>
         <div class="zones" id="zoneChips" role="group" aria-label="구역 선택"></div>
@@ -1209,23 +1225,23 @@ var TEAM_ORDER = ['총괄','편집부','마케팅부'];
 var AVATAR_ZOOM = '118.8%';
 var PEOPLE = {
   yeni:{ id:'yeni', name:'예니 대표', author:'예니 대표님', img:'avatar-yeni.png', zoom:AVATAR_ZOOM, color:'#273E5A', team:'총괄',
-    x:'31.4%', y:'43.8%', hs:'15.6%', hu:'17.4%', delay:'0s', dur:'4.8s', zone:'대표실', floor:'2층 · 왼쪽 책상', title:'대표 · 총괄',
+    x:'25.78%', y:'38.28%', hs:'17.38%', hu:'20.31%', delay:'0s', dur:'4.8s', zone:'대표실', floor:'좌상단 창가 책상', title:'대표 · 총괄',
     reply:'네! 검토할 거 올려 주세요',
     short:['운영 방향 · 발행 승인 · 독자 소통','평일 낮 게시·짧은 댓글, 밤 9시 집중 검토'] },
   haru:{ id:'haru', name:'하루', author:'하루', img:'avatar-haru.png', zoom:AVATAR_ZOOM, color:'#B5552F', team:'편집부',
-    x:'68.6%', y:'48.4%', hs:'15.4%', hu:'17.2%', delay:'-1.2s', dur:'5.1s', zone:'편집장실', floor:'2층 · 오른쪽 드래프팅 테이블', title:'편집부 · 콘텐츠 기획·제작',
+    x:'63.28%', y:'33.01%', hs:'17.38%', hu:'20.31%', delay:'-1.2s', dur:'5.1s', zone:'편집부', floor:'우상단 편집 테이블', title:'편집부 · 콘텐츠 기획·제작',
     reply:'네, 대표님! 기사 작업 중이에요',
     short:['콘텐츠 기획 · 이미지/삽화','신문 A4 2쪽 · 카드뉴스 7장 제작'] },
   ruby:{ id:'ruby', name:'루비', author:'루비', img:'avatar-ruby.png', zoom:AVATAR_ZOOM, color:'#9A4F6E', team:'편집부',
-    x:'44.2%', y:'67.2%', hs:'15.4%', hu:'17.2%', delay:'-2.4s', dur:'4.4s', zone:'비서실', floor:'1층 · 안쪽 서재 책상', title:'편집부 · 제작 일정·자료 관리',
-    reply:'일정·파일 정리해 둘게요!',
-    short:['제작 일정 역산 · 마감 관리','회의록 · 드라이브 폴더/버전 관리'] },
+    x:'74.02%', y:'33.01%', hs:'17.38%', hu:'20.31%', delay:'-2.4s', dur:'4.4s', zone:'편집부', floor:'우상단 편집 테이블', title:'편집부 · 콘텐츠 기획·품질관리',
+    reply:'기획이랑 검수 꼼꼼히 볼게요!',
+    short:['콘텐츠 기획 · 예비콘텐츠 주 2회 · 편집회의 운영','놀이판 검수 · 사실/출처 확인 · 주간 품질 분석'] },
   hari:{ id:'hari', name:'하리', author:'하리', img:'avatar-hari.png', zoom:AVATAR_ZOOM, color:'#3F7357', team:'마케팅부',
-    x:'39.5%', y:'85.4%', hs:'16.0%', hu:'17.8%', delay:'-0.6s', dur:'4.9s', zone:'운영 데스크', floor:'1층 · 왼쪽 앞 마이크 책상', title:'마케팅부 · 웹·릴스·일정 조율',
+    x:'19.34%', y:'66.60%', hs:'17.38%', hu:'20.31%', delay:'-0.6s', dur:'4.9s', zone:'마케팅부', floor:'좌하단 노트북 테이블', title:'마케팅부 · 웹·릴스·일정 조율',
     reply:'웹이랑 릴스 바로 챙길게요!',
     short:['사무소 웹·드라이브 연동 · 릴스 제작 · 웹 신문 발행','대표님 가용 시간에 맞춘 SNS 일정 조율'] },
   duri:{ id:'duri', name:'두리', author:'두리', img:'avatar-duri.png', zoom:AVATAR_ZOOM, color:'#B07A22', team:'마케팅부',
-    x:'73.5%', y:'69.5%', hs:'16.4%', hu:'18.2%', delay:'-3.1s', dur:'4.5s', zone:'마케팅 라운지', floor:'1층 · 오른쪽 소파', title:'마케팅부 · 시장 조사·독자 발굴',
+    x:'32.91%', y:'66.60%', hs:'17.38%', hu:'20.31%', delay:'-3.1s', dur:'4.5s', zone:'마케팅부', floor:'좌하단 노트북 테이블', title:'마케팅부 · 시장 조사·독자 발굴',
     reply:'반응이랑 다음 소재 보고 있어요!',
     short:['인스타·스레드 시장 조사 · 독자/협업 발굴','캡션·답변 초안 · 품질·성과 분석'] }
 };
@@ -1481,10 +1497,13 @@ function applyMotion(on){
   tg.setAttribute('aria-checked', on ? 'true' : 'false');
   $('#motionState').textContent = on ? 'ON' : 'OFF';
   try { localStorage.setItem(K.motion, on ? '1' : '0'); } catch(e){}
+  if (typeof WANDER === 'object' && WANDER) WANDER.setEnabled(on);
 }
 (function initMotion(){
   var saved = null; try { saved = localStorage.getItem(K.motion); } catch(e){}
-  applyMotion(saved === null ? true : saved === '1');
+  var reduce = false;
+  try { reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch(e){}
+  applyMotion(saved === null ? !reduce : saved === '1');
   $('#motionToggle').addEventListener('click', function(){
     applyMotion(this.getAttribute('aria-checked') !== 'true');
   });
@@ -1497,12 +1516,260 @@ function tickClock(){
 }
 tickClock(); setInterval(tickClock, 1000);
 
-/* ================= pins (mini-room staff sprites) & zones ================= */
+/* ================= pins (top-down 미니룸 캐릭터) & zones ================= */
 var sayTimer = null;
 function spritePath(id, up){ return 'assets/sprites/' + id + (up ? '-stand.png' : '-sit.png'); }
+
+/* ---------- 미니룸 산책 엔진 (탑다운 오픈 오피스 · 1024 좌표계) ---------- */
+var WANDER = (function(){
+  var SIZE = 1024, SPEED = 145, MIN_DUR = .26, MAX_OUT = 2;
+  var PAUSE_MIN = 1700, PAUSE_MAX = 3600, TICK_MIN = 6000, TICK_MAX = 12000;
+
+  /* 제자리 — 스프라이트 발밑 가운데 (1024 기준) */
+  var SEAT = { yeni:[264,392], haru:[648,338], ruby:[758,338], hari:[198,682], duri:[337,682] };
+
+  /* 가운데 십자 통로와 구역 목적지 */
+  var WP = {
+    top:[508,352], mid:[508,548], low:[508,770], bot:[508,905],
+    left:[150,548], right:[852,525], shelf:[232,520], mkt:[455,690],
+    tea:[566,660], bar:[700,704], sofa:[790,738]
+  };
+  var EDGES = [
+    ['top','mid'],['mid','low'],['low','bot'],['mid','left'],['left','shelf'],['shelf','mid'],
+    ['mid','right'],['mid','mkt'],['low','mkt'],['mid','tea'],['low','tea'],['tea','bar'],['bar','sofa']
+  ];
+  var ADJ = {};
+  EDGES.forEach(function(e){ (ADJ[e[0]] = ADJ[e[0]] || []).push(e[1]); (ADJ[e[1]] = ADJ[e[1]] || []).push(e[0]); });
+
+  /* 자리 → 통로 출구 경로(마지막 점 = node) · 산책 목적지 후보 */
+  var HOME = {
+    yeni:{ node:'shelf', exit:[[264,392],[240,470],[232,520]], spots:['shelf','top','left','mkt','tea','bar','sofa'] },
+    haru:{ node:'top',   exit:[[648,338],[596,300],[508,352]], spots:['top','right','mid','mkt','tea','bar','sofa','left'] },
+    ruby:{ node:'right', exit:[[758,338],[826,300],[858,400],[852,525]], spots:['right','top','mid','tea','bar','sofa','mkt'] },
+    hari:{ node:'mid',   exit:[[198,682],[262,626],[262,552],[508,548]], spots:['mid','tea','bar','sofa','mkt','top','left'] },
+    duri:{ node:'mid',   exit:[[337,682],[272,630],[272,552],[508,548]], spots:['mid','tea','bar','sofa','mkt','top','left'] }
+  };
+
+  var W = {}, canvas = null, enabled = false, tickTimer = null, rafId = null;
+
+  function pctX(x){ return (x / SIZE * 100).toFixed(2) + '%'; }
+  function pctY(y){ return (y / SIZE * 100).toFixed(2) + '%'; }
+
+  function nodePath(a, b){
+    if (a === b) return [a];
+    var prev = {}, seen = {}, q = [a]; seen[a] = 1;
+    while (q.length){
+      var cur = q.shift(), nb = ADJ[cur] || [];
+      for (var i = 0; i < nb.length; i++){
+        var n = nb[i]; if (seen[n]) continue;
+        seen[n] = 1; prev[n] = cur;
+        if (n === b){ var out = [b], p = b; while (p !== a){ p = prev[p]; out.unshift(p); } return out; }
+        q.push(n);
+      }
+    }
+    return [a];
+  }
+  function routeFor(id, dest){
+    var H = HOME[id];
+    var pts = H.exit.map(function(p){ return { x:p[0], y:p[1] }; });
+    var np = nodePath(H.node, dest);
+    for (var i = 1; i < np.length; i++) pts.push({ x:WP[np[i]][0], y:WP[np[i]][1] });
+    var destIdx = pts.length - 1;
+    var back = pts.slice(0, -1).reverse().map(function(p){ return { x:p.x, y:p.y }; });
+    var full = pts.concat(back);
+    full[destIdx].rest = PAUSE_MIN + Math.random() * (PAUSE_MAX - PAUSE_MIN);
+    return full;
+  }
+
+  function setSprite(id, stand){
+    var w = W[id]; if (!w) return;
+    var img = $('.sprite', w.pin); if (!img) return;
+    var want = spritePath(id, stand);
+    if (img.getAttribute('src') !== want) img.setAttribute('src', want);
+  }
+  function syncTag(w){
+    if (!w || !w.tag || !canvas) return;
+    var pr = w.pin.getBoundingClientRect(), cr = canvas.getBoundingClientRect();
+    if (!cr.width) return;
+    w.tag.style.left = ((pr.left + pr.width / 2 - cr.left) / cr.width * 100).toFixed(2) + '%';
+    w.tag.style.top = ((pr.bottom - cr.top) / cr.height * 100).toFixed(2) + '%';
+  }
+  function ensureRaf(){
+    if (rafId) return;
+    var loop = function(){
+      rafId = null; var any = false;
+      for (var k in W){
+        var w = W[k]; if (!w) continue;
+        syncTag(w);
+        if (w.state === 'walk' && !w.paused) any = true;
+      }
+      if (any && enabled) rafId = requestAnimationFrame(loop);
+    };
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function placeSeat(id){
+    var w = W[id], s = SEAT[id];
+    w.pin.style.transition = 'none';
+    w.pin.style.left = pctX(s[0]); w.pin.style.top = pctY(s[1]);
+    w.cur = [s[0], s[1]];
+  }
+  function settle(id){
+    var w = W[id];
+    clearTimeout(w.timer); w.timer = null;
+    w.queue = []; w.walking = false; w.state = 'sit';
+    w.pin.classList.remove('is-walk');
+    w.flip = 1; w.pin.style.setProperty('--flip', '1');
+    placeSeat(id);
+    if (w.paused){ w.pin.classList.add('is-std'); setSprite(id, true); }
+    else { w.pin.classList.remove('is-std'); setSprite(id, false); }
+    syncTag(w);
+  }
+
+  function step(id){
+    var w = W[id];
+    if (!w || w.paused || !enabled) return;
+    if (!w.queue.length){ settle(id); return; }
+    var t = w.queue[0];
+    var dx = t.x - w.cur[0], dy = t.y - w.cur[1];
+    var dist = Math.sqrt(dx * dx + dy * dy);
+    var dur = Math.max(MIN_DUR, dist / SPEED);
+    if (Math.abs(dx) > 6){ w.flip = dx < 0 ? -1 : 1; w.pin.style.setProperty('--flip', String(w.flip)); }
+    void w.pin.offsetWidth;
+    w.pin.style.transition = 'left ' + dur.toFixed(2) + 's linear, top ' + dur.toFixed(2) + 's linear, height .24s cubic-bezier(.25,.9,.3,1)';
+    w.pin.style.left = pctX(t.x); w.pin.style.top = pctY(t.y);
+    w.state = 'walk';
+    w.pin.classList.add('is-std', 'is-walk');
+    w.timer = setTimeout(function(){
+      w.timer = null;
+      w.cur = [t.x, t.y];
+      w.queue.shift();
+      if (!w.queue.length){ settle(id); return; }
+      if (t.rest){
+        w.state = 'rest';
+        w.pin.classList.remove('is-walk');
+        w.flip = 1; w.pin.style.setProperty('--flip', '1');
+        syncTag(w);
+        w.timer = setTimeout(function(){ w.timer = null; step(id); }, t.rest);
+      } else {
+        step(id);
+      }
+    }, Math.round(dur * 1000) + 30);
+    ensureRaf();
+  }
+
+  function freeze(w){
+    if (w.timer){ clearTimeout(w.timer); w.timer = null; }
+    if (w.state === 'sit') return;
+    var pr = w.pin.getBoundingClientRect(), cr = canvas.getBoundingClientRect();
+    if (!cr.width) return;
+    var cx = (pr.left + pr.width / 2 - cr.left) / cr.width * SIZE;
+    var cy = (pr.bottom - cr.top) / cr.height * SIZE;
+    w.cur = [cx, cy];
+    w.pin.style.transition = 'none';
+    w.pin.style.left = pctX(cx); w.pin.style.top = pctY(cy);
+  }
+
+  function start(id, dest){
+    var w = W[id];
+    if (!w || w.state !== 'sit' || w.paused || !enabled) return false;
+    var spots = HOME[id].spots;
+    if (!dest || spots.indexOf(dest) < 0) dest = spots[Math.floor(Math.random() * spots.length)];
+    w.queue = routeFor(id, dest);
+    w.flip = 1;
+    w.state = 'walk';
+    step(id);
+    return true;
+  }
+
+  function tick(){
+    if (!enabled) return;
+    var away = 0, pool = [];
+    PEOPLE_ORDER.forEach(function(k){
+      var w = W[k]; if (!w) return;
+      if (w.state !== 'sit') away++;
+      else if (!w.paused) pool.push(k);
+    });
+    var room = MAX_OUT - away;
+    if (room <= 0 || !pool.length) return;
+    var n = Math.min(room, pool.length, Math.random() < 0.4 ? 2 : 1);
+    for (var i = pool.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp; }
+    for (var m = 0; m < n; m++) start(pool[m]);
+  }
+  function schedule(){
+    clearTimeout(tickTimer); tickTimer = null;
+    if (!enabled) return;
+    tickTimer = setTimeout(function(){
+      tickTimer = null; tick(); schedule();
+    }, TICK_MIN + Math.random() * (TICK_MAX - TICK_MIN));
+  }
+
+  return {
+    init: function(){
+      canvas = $('#roomCanvas'); W = {};
+      PEOPLE_ORDER.forEach(function(id){
+        var pin = $('#roomCanvas .pin[data-id="' + id + '"]');
+        var tag = $('#roomTags .nametag[data-id="' + id + '"]');
+        W[id] = { id:id, pin:pin, tag:tag, cur:[SEAT[id][0], SEAT[id][1]], queue:[], timer:null, state:'sit', paused:false, flip:1 };
+        if (tag){ tag.style.left = pctX(SEAT[id][0]); tag.style.top = pctY(SEAT[id][1]); }
+      });
+      enabled = !document.body.classList.contains('motion-off');
+      if (enabled) schedule();
+    },
+    setEnabled: function(on){
+      enabled = !!on;
+      clearTimeout(tickTimer); tickTimer = null;
+      if (!enabled){
+        PEOPLE_ORDER.forEach(function(id){
+          var w = W[id]; if (!w) return;
+          clearTimeout(w.timer); w.timer = null; w.queue = []; w.state = 'sit';
+          w.pin.classList.remove('is-walk');
+          placeSeat(id);
+          w.flip = 1; w.pin.style.setProperty('--flip', '1');
+          if (w.paused){ w.pin.classList.add('is-std'); setSprite(id, true); }
+          else { w.pin.classList.remove('is-std'); setSprite(id, false); }
+          syncTag(w);
+        });
+      } else {
+        schedule();
+      }
+    },
+    focus: function(id){
+      PEOPLE_ORDER.forEach(function(k){
+        var w = W[k]; if (!w) return;
+        if (k === id){
+          if (w.paused) return;
+          w.paused = true;
+          freeze(w);
+          w.pin.classList.remove('is-walk');
+          w.pin.classList.add('is-std');
+          setSprite(k, true);
+          syncTag(w);
+        } else if (w.paused){
+          w.paused = false;
+          if (w.state === 'sit'){
+            placeSeat(k);
+            w.flip = 1; w.pin.style.setProperty('--flip', '1');
+            w.pin.classList.remove('is-std', 'is-walk');
+            setSprite(k, false);
+            syncTag(w);
+          } else {
+            setSprite(k, true);
+            w.pin.classList.add('is-std');
+            step(k);
+          }
+        }
+      });
+    },
+    go: start,
+    state: function(id){ return id ? (W[id] && { state:W[id].state, cur:W[id].cur, paused:W[id].paused }) : W; }
+  };
+})();
+
 function renderPins(){
-  var canvas = $('#roomCanvas');
+  var canvas = $('#roomCanvas'), tags = $('#roomTags');
   $$('.pin', canvas).forEach(function(n){ n.remove(); });
+  if (tags) tags.innerHTML = '';
   PEOPLE_ORDER.forEach(function(id){
     var p = PEOPLE[id];
     var pin = document.createElement('button');
@@ -1514,24 +1781,29 @@ function renderPins(){
     pin.setAttribute('aria-label', p.name + ' — ' + p.zone + ' 열기');
     pin.innerHTML =
       '<img class="sprite" src="' + spritePath(id, false) + '" alt="" draggable="false">' +
-      '<span class="say" aria-hidden="true"></span>' +
-      '<span class="nametag" aria-hidden="true">' + esc(p.name) + '</span>';
+      '<span class="say" aria-hidden="true"></span>';
     canvas.appendChild(pin);
+    if (tags){
+      var tag = document.createElement('span');
+      tag.className = 'nametag'; tag.dataset.id = id;
+      tag.style.setProperty('--pc', p.color);
+      tag.textContent = p.name;
+      tags.appendChild(tag);
+    }
   });
   // 서서 답하는 자세 미리 받아 두기
   PEOPLE_ORDER.forEach(function(id){ var im = new Image(); im.src = spritePath(id, true); });
+  WANDER.init();
 }
 function setStaffPose(id){
   $$('#roomCanvas .pin').forEach(function(pin){
     var up = pin.dataset.id === id;
     pin.classList.toggle('is-up', up);
-    var img = $('.sprite', pin);
-    var want = spritePath(pin.dataset.id, up);
-    if (img.getAttribute('src') !== want) img.setAttribute('src', want);
     var say = $('.say', pin);
     if (up) { say.textContent = (PEOPLE[pin.dataset.id] || {}).reply || ''; say.classList.add('on'); }
     else { say.classList.remove('on'); }
   });
+  WANDER.focus(id || null);
   clearTimeout(sayTimer);
   if (id) sayTimer = setTimeout(function(){
     $$('#roomCanvas .pin .say').forEach(function(s){ s.classList.remove('on'); });
@@ -1622,7 +1894,7 @@ function loadStatusFile(){
 }
 function openPersonRefresh(id){
   var p = PEOPLE[id]; if (!p) return;
-  $('#personZone').textContent = teamOf(id) + ' · ' + p.floor + ' · ' + p.zone;
+  $('#personZone').textContent = teamOf(id) + ' · ' + p.floor;
 }
 
 /* ================= local store: 게시판 글 ================= */
@@ -2690,7 +2962,7 @@ function openPerson(id){
   var wrap = $('#personAvatarWrap');
   wrap.style.setProperty('--pc', p.color);
   $('#personAvatar').innerHTML = '<img src="assets/' + p.img + '" alt="' + esc(p.name) + '" style="width:' + p.zoom + '">';
-  $('#personZone').textContent = teamOf(id) + ' · ' + p.floor + ' · ' + p.zone;
+  $('#personZone').textContent = teamOf(id) + ' · ' + p.floor;
   $('#personName').textContent = p.name;
   var role = $('#personRole'); role.textContent = p.title; role.style.background = p.color;
   $('#personStatus').innerHTML = '<span></span><span></span>';
@@ -3547,6 +3819,7 @@ function init(){
   state.seedData = clone(SEED_DATA);
   applySeed(state.seedData);
   renderPins(); renderZones(); populateAuthorSelects();
+  try { window.__hqWander = WANDER; } catch(e){}
   state.posts = loadLocalPosts();
   applyStatus(); updateConnUi(); renderScheduleAll();
   route();
